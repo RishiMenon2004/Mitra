@@ -1,0 +1,13 @@
+{
+  "name": "mitra-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mitra WhatsApp-style AI chatbot demo for FlexiLoans",
+  "bin": {
+    "mitra": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

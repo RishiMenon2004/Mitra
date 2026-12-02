@@ -1,0 +1,4193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitra by FlexiLoans | Interactive Demo</title>
+  <link rel="icon" type="image/svg+xml" href="mitra-favicon.svg" />
+  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      /* Page & Presenter Panel (Exact Figma Liquid Glass System) */
+      --bg-page: #050914;
+      --bg-panel-mobile: #060b17;
+      /* Figma Liquid Glass: #35B8F0 @ 7% + diagonal -40deg dual-corner glass rim */
+      --glass-fill: rgba(53, 184, 240, 0.07);
+      --glass-fill-hover: rgba(53, 184, 240, 0.11);
+      --glass-fill-active: rgba(20, 158, 112, 0.13);
+      --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(255, 255, 255, 0.015) 64%, rgba(255, 255, 255, 0.10) 100%);
+      --glass-rim-active: linear-gradient(135deg, rgba(145, 245, 210, 0.22) 0%, rgba(74, 214, 166, 0.03) 38%, rgba(74, 214, 166, 0.02) 64%, rgba(145, 245, 210, 0.14) 100%);
+      --bg-card: rgba(53, 184, 240, 0.07);
+      --bg-card-hover: rgba(53, 184, 240, 0.11);
+      --bg-card-active: rgba(20, 158, 112, 0.13);
+      --bg-input-dark: rgba(5, 11, 22, 0.55);
+      --border-subtle: rgba(110, 182, 226, 0.12);
+      --border-strong: rgba(110, 182, 226, 0.26);
+      --border-active: rgba(56, 184, 140, 0.34);
+      --text-primary: #ffffff;
+      --text-body: #e6edf3;
+      --text-secondary: rgba(230, 237, 243, 0.72);
+      --text-muted: rgba(230, 237, 243, 0.48);
+      --deck-sky: #35b8f0;
+      --deck-eyebrow: #35b8f0;
+
+      /* Mitra Brand Palette (Warm Deep Teal inside Phone) */
+      --mitra-deep: #0b4f4a;
+      --mitra-primary: #0f6b63;
+      --mitra-accent: #14967f;
+      --mitra-light: #e2f5f1;
+      --mitra-glow: rgba(20, 150, 127, 0.22);
+
+      /* Chat Screen Tokens */
+      --chat-bg: #efeae2;
+      --bubble-in: #ffffff;
+      --bubble-out: #d9fdd3;
+      --bubble-text: #111b21;
+      --bubble-meta: #667781;
+      --tick-blue: #53bdeb;
+      --rm-name: #0f6b63;
+
+      --font-indic: 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Kannada', 'Noto Sans Bengali';
+      --font-panel: 'Outfit', var(--font-indic), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-phone: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, var(--font-indic), Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(rgba(120, 168, 224, 0.10) 1px, transparent 1px),
+        radial-gradient(circle at 18% 15%, rgba(45, 166, 245, 0.07), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(16, 86, 65, 0.11), transparent 45%);
+      background-size: 28px 28px, 100% 100%, 100% 100%;
+      color: var(--text-primary);
+      font-family: var(--font-panel);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       APP SHELL LAYOUT
+       ===================================================================== */
+    .app-shell {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 20px 28px;
+      transition: gap 0.25s ease;
+    }
+
+    .app-shell.panel-hidden {
+      gap: 0;
+    }
+
+    /* =====================================================================
+       PHONE FRAME (390 × 844, auto-scales to fit viewport)
+       ===================================================================== */
+    .phone-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: min(844px, calc(100vh - 40px));
+      background: #111;
+      border-radius: 46px;
+      padding: 11px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      flex: 1;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--chat-bg);
+      font-family: var(--font-phone);
+      color: var(--bubble-text);
+      position: relative;
+    }
+
+    /* Status Bar */
+    .phone-status-bar {
+      background: var(--mitra-deep);
+      color: #ffffff;
+      height: 36px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      position: relative;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .phone-notch {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 22px;
+      background: #0a0d0f;
+      border-radius: 14px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Chat Header */
+    .chat-header {
+      background: var(--mitra-deep);
+      color: #ffffff;
+      padding: 8px 12px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      z-index: 4;
+    }
+
+    .header-back {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    .mitra-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #18b095 0%, #0d7a69 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-panel);
+      font-weight: 700;
+      font-size: 19px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+      position: relative;
+    }
+
+    .mitra-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-name {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-badge {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .header-subtitle {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.25;
+      margin-top: 1px;
+      transition: color 0.15s ease;
+    }
+
+    .header-subtitle.is-typing {
+      color: #7ef2d9;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 2px;
+      opacity: 0.92;
+    }
+
+    .header-icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .header-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Chat Canvas with Original Subtle MSME SVG Doodle Pattern */
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      scroll-behavior: smooth;
+      background-color: var(--chat-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23b5a795' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.24'%3E%3Cpath d='M22 28h14M22 34h10c3 0 5-2 5-6s-2-6-5-6h-5l9 18'/%3E%3Crect x='95' y='18' width='22' height='16' rx='2'/%3E%3Cpath d='M95 24h22M102 18v-4h8v4'/%3E%3Ccircle cx='154' cy='32' r='9'/%3E%3Cpath d='M154 27v5l3 3'/%3E%3Cpath d='M24 96h24v14H24zM48 101h8l4 5v4h-12z'/%3E%3Ccircle cx='31' cy='112' r='3'/%3E%3Ccircle cx='53' cy='112' r='3'/%3E%3Cpath d='M100 88l6-6 6 6 8-10M100 100h24'/%3E%3Cpath d='M148 92c0-5 12-5 12 0v10c0 3-3 5-6 5s-6-2-6-5z'/%3E%3Cpath d='M160 95h3c2 0 2 5 0 5h-3'/%3E%3Crect x='26' y='144' width='18' height='22' rx='2'/%3E%3Cpath d='M30 151h10M30 156h10M30 161h6'/%3E%3Cpath d='M104 148c0-4 8-4 8 0s-4 6-4 10M108 164v1'/%3E%3Ccircle cx='150' cy='154' r='10'/%3E%3Cpath d='M145 154l3 3 7-7'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .chat-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-body::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.16);
+      border-radius: 10px;
+    }
+
+    /* Language Banner Pill */
+    .lang-pill-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 2px 0 8px;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .lang-pill {
+      background: rgba(255, 252, 240, 0.94);
+      border: 1px solid rgba(180, 160, 120, 0.25);
+      color: #54656f;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-pill .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mitra-accent);
+      display: none;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    .lang-pill.is-live .live-dot {
+      display: inline-block;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Time Divider */
+    .msg-divider {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.9);
+      color: #54656f;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 8px;
+      margin: 10px 0 8px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      animation: msgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Message Row & Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      position: relative;
+      animation: msgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      margin-top: 2px;
+    }
+
+    .msg-row.new-sender {
+      margin-top: 8px;
+    }
+
+    .msg-row.incoming {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-row.outgoing {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .bubble {
+      position: relative;
+      padding: 7px 10px 6px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--bubble-text);
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.13);
+      word-wrap: break-word;
+      max-width: 100%;
+    }
+
+    .msg-row.incoming .bubble {
+      background: var(--bubble-in);
+      border-top-left-radius: 10px;
+    }
+
+    .msg-row.incoming.new-sender .bubble {
+      border-top-left-radius: 2px;
+    }
+
+    .msg-row.outgoing .bubble {
+      background: var(--bubble-out);
+      border-top-right-radius: 10px;
+    }
+
+    .msg-row.outgoing.new-sender .bubble {
+      border-top-right-radius: 2px;
+    }
+
+    /* Bubble Tails (shown on first message in a sender burst) */
+    .msg-row.incoming.new-sender .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -7px;
+      width: 8px;
+      height: 13px;
+      background: var(--bubble-in);
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+    }
+
+    .msg-row.outgoing.new-sender .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -7px;
+      width: 8px;
+      height: 13px;
+      background: var(--bubble-out);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    /* Template Tag */
+    .template-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #667781;
+      background: #f0f2f5;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 5px;
+    }
+
+    /* RM Name Header inside Bubble */
+    .rm-sender-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rm-name);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .bubble-text {
+      white-space: pre-wrap;
+    }
+
+    .wa-phone-link {
+      color: #027eb5;
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    .wa-phone-link:hover {
+      color: #015c87;
+    }
+
+    /* Standalone Forwardable Draft Bubble + WhatsApp Native Forward Icon */
+    .forward-bubble-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+      max-width: 100%;
+    }
+
+    .forward-bubble-wrap .bubble::before {
+      display: none;
+    }
+
+    .wa-forward-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(11, 20, 26, 0.08);
+      color: #54656f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .wa-forward-btn:hover {
+      background: rgba(15, 107, 99, 0.16);
+      color: var(--mitra-primary);
+    }
+
+    .wa-forward-btn.copied {
+      background: var(--mitra-primary);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    /* WhatsApp-Native Interactive Footer + View Sources Bottom Sheet */
+    .wa-footer-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #667781;
+    }
+
+    .wa-list-btn {
+      margin: 7px -10px -6px;
+      width: calc(100% + 20px);
+      background: transparent;
+      border: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 0 0 10px 10px;
+      padding: 10px 12px;
+      font-family: var(--font-phone);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mitra-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease;
+    }
+
+    .wa-list-btn:hover {
+      background: rgba(15, 107, 99, 0.06);
+    }
+
+    .sources-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 20, 26, 0.45);
+      display: none;
+      align-items: flex-end;
+      z-index: 15;
+    }
+
+    .sources-sheet-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sources-sheet {
+      width: 100%;
+      max-height: 68%;
+      background: #ffffff;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d1d7db;
+      margin: 0 auto 2px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e9edef;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111b21;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: #667781;
+      margin-top: 2px;
+    }
+
+    .sheet-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #f0f2f5;
+      color: #54656f;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-source-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #f7f9fa;
+      border: 1px solid #e9edef;
+      text-decoration: none;
+      color: #111b21;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sheet-source-row:hover {
+      background: #edf7f5;
+      border-color: rgba(15, 107, 99, 0.3);
+    }
+
+    .sheet-source-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-tier {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--mitra-primary);
+      background: #e2f5f1;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sheet-domain {
+      font-size: 11px;
+      color: #667781;
+    }
+
+    .sheet-source-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #111b21;
+    }
+
+    /* Meta Timestamp & Blue Ticks */
+    .bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--bubble-meta);
+      user-select: none;
+    }
+
+    .ticks-svg {
+      width: 16px;
+      height: 11px;
+      color: var(--tick-blue);
+      flex-shrink: 0;
+    }
+
+    /* Voice Note Bubble */
+    .voice-bubble {
+      min-width: 224px;
+      cursor: pointer;
+    }
+
+    .voice-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .voice-play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--mitra-accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .msg-row.outgoing .voice-play-btn {
+      background: #0f766e;
+    }
+
+    .voice-play-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .voice-wave-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .voice-bars {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 24px;
+    }
+
+    .voice-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: rgba(84, 101, 111, 0.36);
+      transition: background 0.15s ease;
+    }
+
+    .voice-bar.played {
+      background: var(--mitra-accent);
+    }
+
+    .voice-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--bubble-meta);
+    }
+
+    .voice-hint {
+      font-size: 11px;
+      color: var(--mitra-primary);
+      font-weight: 500;
+    }
+
+    .voice-transcript {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.12);
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: #2c3e47;
+      display: none;
+    }
+
+    .voice-bubble.transcript-open .voice-transcript {
+      display: block;
+      animation: msgIn 0.2s ease both;
+    }
+
+    .voice-transcript-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #667781;
+      margin-bottom: 3px;
+    }
+
+    /* Photo Placeholder Bubble */
+    .photo-card {
+      width: 236px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #e9edf0;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      margin-bottom: 5px;
+    }
+
+    .photo-preview {
+      height: 142px;
+      padding: 14px;
+      background: linear-gradient(145deg, #dfe6ea 0%, #cfd8de 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .photo-doc-sheet {
+      width: 78px;
+      height: 88px;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      padding: 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .photo-doc-line {
+      height: 4px;
+      border-radius: 2px;
+      background: #cbd5e1;
+    }
+
+    .photo-doc-line.head {
+      background: #0f6b63;
+      width: 65%;
+      height: 5px;
+    }
+
+    .photo-doc-line.short {
+      width: 55%;
+    }
+
+    .photo-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #3b4a54;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .photo-caption {
+      font-size: 14.5px;
+      color: var(--bubble-text);
+      padding: 0 2px;
+    }
+
+    /* Quick-Reply Buttons (Attached seamlessly inside bubble like real WhatsApp Business) */
+    .quick-replies {
+      display: flex;
+      flex-direction: column;
+      margin: 7px -10px -6px;
+      width: calc(100% + 20px);
+    }
+
+    .quick-reply-btn {
+      background: transparent;
+      border: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 0;
+      padding: 10px 12px;
+      font-family: var(--font-phone);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mitra-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .quick-reply-btn:last-child {
+      border-radius: 0 0 10px 10px;
+    }
+
+    .quick-reply-btn:hover {
+      background: rgba(15, 107, 99, 0.06);
+    }
+
+    .quick-reply-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* Typing Indicator Bubble */
+    .typing-row {
+      align-self: flex-start;
+      margin-top: 6px;
+      animation: msgIn 0.2s ease both;
+    }
+
+    .typing-bubble {
+      background: var(--bubble-in);
+      padding: 12px 15px;
+      border-radius: 10px;
+      border-top-left-radius: 2px;
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.13);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8696a0;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* Empty Chat Prompt (before first message) */
+    .empty-chat-hint {
+      margin: auto;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 14px 18px;
+      border-radius: 12px;
+      max-width: 270px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      font-size: 13.5px;
+      color: #54656f;
+      line-height: 1.45;
+    }
+
+    .empty-chat-hint strong {
+      display: block;
+      color: var(--mitra-deep);
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+
+    /* Guided Demo On-Phone Bottom Bar (shown on mobile or when desktop panel is hidden) */
+    .phone-demo-bar {
+      display: none;
+      background: #f0f2f5;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 8px 10px 10px;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .phone-demo-btn {
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #111b21;
+      font-family: var(--font-phone);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background 0.14s ease, opacity 0.14s ease;
+    }
+
+    .phone-demo-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .phone-demo-btn.primary {
+      background: var(--mitra-primary);
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .phone-demo-btn.next-btn {
+      background: #ffffff;
+      color: var(--mitra-primary);
+      flex: 1;
+    }
+
+    .phone-demo-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #667781;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .phone-screen.chat-dark .phone-demo-bar {
+      background: #0b1014;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phone-screen.chat-dark .phone-demo-btn {
+      background: #1f272a;
+      color: #f0f3f5;
+      box-shadow: none;
+    }
+
+    .phone-screen.chat-dark .phone-demo-btn.primary {
+      background: #21c063;
+      color: #0b1014;
+    }
+
+    .phone-screen.chat-dark .phone-demo-btn.next-btn {
+      background: #1f272a;
+      color: #25d366;
+    }
+
+    .phone-screen.chat-dark .phone-demo-count {
+      color: #8b989f;
+    }
+
+    /* Show on-phone demo bar in Guided Demo when on mobile OR when desktop sidebar is hidden */
+    @media (max-width: 820px) {
+      .app-shell.is-script-mode .chat-input-bar {
+        display: none;
+      }
+      .app-shell.is-script-mode .phone-demo-bar {
+        display: flex;
+      }
+    }
+
+    .app-shell.panel-hidden.is-script-mode .chat-input-bar {
+      display: none;
+    }
+    .app-shell.panel-hidden.is-script-mode .phone-demo-bar {
+      display: flex;
+    }
+
+    /* Bottom Input Bar */
+    .chat-input-bar {
+      background: #f0f2f5;
+      padding: 7px 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    .input-pill {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+    }
+
+    .input-icon-btn {
+      background: none;
+      border: none;
+      color: #54656f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 50%;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-icon-btn:hover {
+      color: var(--mitra-primary);
+      background: rgba(15, 107, 99, 0.08);
+    }
+
+    .chat-text-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: var(--font-phone);
+      font-size: 15px;
+      color: var(--bubble-text);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .chat-text-input::placeholder {
+      color: #8696a0;
+    }
+
+    .chat-text-input:disabled {
+      cursor: default;
+    }
+
+    .send-mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--mitra-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(11, 79, 74, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .send-mic-btn:hover {
+      background: var(--mitra-accent);
+    }
+
+    .send-mic-btn:active {
+      transform: scale(0.94);
+    }
+
+    .send-mic-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    /* Live Attach Popover inside Phone */
+    .attach-menu {
+      position: absolute;
+      bottom: 62px;
+      right: 14px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 10;
+      min-width: 205px;
+    }
+
+    .attach-menu.open {
+      display: flex;
+      animation: msgIn 0.16s ease both;
+    }
+
+    .attach-item {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: var(--font-phone);
+      font-size: 13.5px;
+      color: #1f2c33;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .attach-item:hover {
+      background: #f0f7f5;
+      color: var(--mitra-deep);
+    }
+
+    /* =====================================================================
+       WHATSAPP DARK MODE (.phone-screen.chat-dark) — Modern Android Palette
+       ===================================================================== */
+    .phone-screen.chat-dark {
+      background: #0b1014;
+      color: #f0f3f5;
+    }
+
+    .phone-screen.chat-dark .phone-status-bar,
+    .phone-screen.chat-dark .chat-header {
+      background: #0b1014;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: none;
+    }
+
+    .phone-screen.chat-dark .chat-body {
+      background-color: #0b1014;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23232b31' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round' opacity='0.65'%3E%3Cpath d='M22 28h14M22 34h10c3 0 5-2 5-6s-2-6-5-6h-5l9 18'/%3E%3Crect x='95' y='18' width='22' height='16' rx='2'/%3E%3Cpath d='M95 24h22M102 18v-4h8v4'/%3E%3Ccircle cx='154' cy='32' r='9'/%3E%3Cpath d='M154 27v5l3 3'/%3E%3Cpath d='M24 96h24v14H24zM48 101h8l4 5v4h-12z'/%3E%3Ccircle cx='31' cy='112' r='3'/%3E%3Ccircle cx='53' cy='112' r='3'/%3E%3Cpath d='M100 88l6-6 6 6 8-10M100 100h24'/%3E%3Cpath d='M148 92c0-5 12-5 12 0v10c0 3-3 5-6 5s-6-2-6-5z'/%3E%3Cpath d='M160 95h3c2 0 2 5 0 5h-3'/%3E%3Crect x='26' y='144' width='18' height='22' rx='2'/%3E%3Cpath d='M30 151h10M30 156h10M30 161h6'/%3E%3Cpath d='M104 148c0-4 8-4 8 0s-4 6-4 10M108 164v1'/%3E%3Ccircle cx='150' cy='154' r='10'/%3E%3Cpath d='M145 154l3 3 7-7'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .phone-screen.chat-dark .chat-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .phone-screen.chat-dark .lang-pill,
+    .phone-screen.chat-dark .msg-divider {
+      background: rgba(24, 30, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #9ba6ad;
+    }
+
+    .phone-screen.chat-dark .msg-row.incoming .bubble,
+    .phone-screen.chat-dark .typing-bubble {
+      background: #1f272a;
+      color: #f0f3f5;
+    }
+
+    .phone-screen.chat-dark .msg-row.incoming.new-sender .bubble::before {
+      background: #1f272a;
+    }
+
+    .phone-screen.chat-dark .msg-row.outgoing .bubble {
+      background: #144d37;
+      color: #f0f3f5;
+    }
+
+    .phone-screen.chat-dark .msg-row.outgoing.new-sender .bubble::before {
+      background: #144d37;
+    }
+
+    .phone-screen.chat-dark .bubble-meta {
+      color: rgba(240, 243, 245, 0.58);
+    }
+
+    .phone-screen.chat-dark .template-tag {
+      background: rgba(255, 255, 255, 0.07);
+      color: #9ba6ad;
+    }
+
+    .phone-screen.chat-dark .rm-sender-name {
+      color: #53d1b6;
+    }
+
+    .phone-screen.chat-dark .wa-phone-link {
+      color: #53bdeb;
+    }
+
+    .phone-screen.chat-dark .wa-footer-note {
+      color: rgba(240, 243, 245, 0.6);
+    }
+
+    .phone-screen.chat-dark .quick-reply-btn,
+    .phone-screen.chat-dark .wa-list-btn {
+      background: transparent;
+      border-top-color: rgba(255, 255, 255, 0.08);
+      color: #25d366;
+      box-shadow: none;
+    }
+
+    .phone-screen.chat-dark .quick-reply-btn:hover,
+    .phone-screen.chat-dark .wa-list-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .phone-screen.chat-dark .wa-forward-btn {
+      background: rgba(31, 39, 42, 0.92);
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .wa-forward-btn:hover {
+      background: #2a353a;
+      color: #25d366;
+    }
+
+    .phone-screen.chat-dark .voice-bar {
+      background: rgba(233, 237, 239, 0.28);
+    }
+
+    .phone-screen.chat-dark .voice-bar.played {
+      background: #53d1b6;
+    }
+
+    .phone-screen.chat-dark .voice-sub,
+    .phone-screen.chat-dark .voice-transcript-label {
+      color: rgba(233, 237, 239, 0.62);
+    }
+
+    .phone-screen.chat-dark .voice-hint {
+      color: #53d1b6;
+    }
+
+    .phone-screen.chat-dark .voice-transcript {
+      color: #d1d7db;
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .phone-screen.chat-dark .photo-card {
+      background: #182229;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-screen.chat-dark .photo-preview {
+      background: linear-gradient(145deg, #1b2830 0%, #131d24 100%);
+    }
+
+    .phone-screen.chat-dark .photo-badge {
+      background: rgba(11, 20, 26, 0.8);
+      color: #d1d7db;
+    }
+
+    .phone-screen.chat-dark .photo-caption {
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .empty-chat-hint {
+      background: rgba(32, 44, 51, 0.94);
+      color: #aebac1;
+    }
+
+    .phone-screen.chat-dark .empty-chat-hint strong {
+      color: #ffffff;
+    }
+
+    .phone-screen.chat-dark .chat-input-bar {
+      background: #0b1014;
+      border-top: none;
+    }
+
+    .phone-screen.chat-dark .input-pill {
+      background: #1f272a;
+      box-shadow: none;
+    }
+
+    .phone-screen.chat-dark .chat-text-input {
+      color: #f0f3f5;
+    }
+
+    .phone-screen.chat-dark .chat-text-input::placeholder {
+      color: #8b989f;
+    }
+
+    .phone-screen.chat-dark .input-icon-btn {
+      color: #8b989f;
+    }
+
+    .phone-screen.chat-dark .input-icon-btn:hover {
+      color: #f0f3f5;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-screen.chat-dark .send-mic-btn {
+      background: #21c063;
+      color: #0b1014;
+    }
+
+    .phone-screen.chat-dark .send-mic-btn:hover {
+      background: #25d366;
+    }
+
+    .phone-screen.chat-dark .attach-menu {
+      background: #233138;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-screen.chat-dark .attach-item {
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .attach-item:hover {
+      background: #2a3942;
+      color: #ffffff;
+    }
+
+    .phone-screen.chat-dark .sources-sheet {
+      background: #1f2c34;
+    }
+
+    .phone-screen.chat-dark .sheet-handle {
+      background: #3b4a54;
+    }
+
+    .phone-screen.chat-dark .sheet-header {
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-screen.chat-dark .sheet-title {
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .sheet-sub,
+    .phone-screen.chat-dark .sheet-domain {
+      color: #8696a0;
+    }
+
+    .phone-screen.chat-dark .sheet-close-btn {
+      background: #2a3942;
+      color: #aebac1;
+    }
+
+    .phone-screen.chat-dark .sheet-source-row {
+      background: #182229;
+      border-color: rgba(255, 255, 255, 0.06);
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .sheet-source-row:hover {
+      background: #233138;
+      border-color: rgba(83, 209, 182, 0.3);
+    }
+
+    .phone-screen.chat-dark .sheet-source-title {
+      color: #e9edef;
+    }
+
+    .phone-screen.chat-dark .sheet-tier {
+      background: rgba(83, 209, 182, 0.14);
+      color: #53d1b6;
+    }
+
+    /* =====================================================================
+       PRESENTER PANEL (Right Side)
+       ===================================================================== */
+    .presenter-panel {
+      width: 456px;
+      max-height: min(844px, calc(100vh - 36px));
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      box-shadow: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, width 0.22s ease;
+    }
+
+    .presenter-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .presenter-panel::-webkit-scrollbar-thumb {
+      background: rgba(110, 162, 218, 0.2);
+      border-radius: 10px;
+    }
+
+    .app-shell.panel-hidden .presenter-panel {
+      display: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--deck-eyebrow);
+      letter-spacing: 0.01em;
+      margin-bottom: 5px;
+    }
+
+    .brand-title {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .brand-title .accent {
+      color: var(--deck-sky);
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .panel-icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: var(--font-panel);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .panel-icon-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Reusable Diagonal Figma Glass Rim (Only on Main Cards) */
+    .scenario-card,
+    .controls-card {
+      position: relative;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+    }
+
+    .scenario-card::before,
+    .controls-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .scenario-card.active::before {
+      background: var(--glass-rim-active);
+    }
+
+    /* Mode Switcher (Clean Borderless Segmented Control) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(53, 184, 240, 0.06);
+      border: none;
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-panel);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(20, 158, 112, 0.22);
+      color: #ffffff;
+    }
+
+    /* Section Labels (Sentence-case bold white like the pitch deck) */
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label-meta {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Scenario List (Figma Liquid Glass Cards) */
+    .scenario-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scenario-card {
+      background: var(--glass-fill);
+      border-radius: 20px;
+      padding: 12px 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: var(--font-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transition: background-color 0.16s ease;
+    }
+
+    .scenario-card:hover {
+      background-color: var(--glass-fill-hover);
+    }
+
+    .scenario-card.active {
+      background-color: var(--glass-fill-active);
+    }
+
+    .sc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sc-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .sc-biz {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sc-town {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sc-lang-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .sc-lang-native {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .sc-lang-en {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .scenario-card.active .sc-lang-native {
+      color: #7ee2c0;
+    }
+
+    .scenario-card.active .sc-lang-en {
+      color: #a9d5c5;
+    }
+
+    .sc-summary {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(126, 226, 192, 0.14);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #c2dfd4;
+    }
+
+    .presenter-panel.mode-script .scenario-card.active .sc-summary {
+      display: block;
+    }
+
+    /* Flow Box (Deck Card Style) */
+    .flow-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #b7c6db;
+    }
+
+    .flow-box .flow-user {
+      font-size: 13.5px;
+      color: #ffffff;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    /* Scripted Playback Controls (Figma Liquid Glass) */
+    .controls-card {
+      background: var(--glass-fill);
+      border-radius: 22px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .walkthrough-progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(148, 184, 232, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: -4px;
+    }
+
+    .walkthrough-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2f8f72;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      background: rgba(53, 184, 240, 0.08);
+      border: none;
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: var(--font-panel);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(53, 184, 240, 0.14);
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(20, 158, 112, 0.22);
+      border: none;
+      color: #ffffff;
+    }
+
+    .ctrl-btn.primary:hover:not(:disabled) {
+      background: rgba(20, 158, 112, 0.32);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .speed-pills {
+      display: inline-flex;
+      background: rgba(5, 11, 22, 0.5);
+      border: none;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .speed-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-family: var(--font-panel);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .speed-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .speed-pill.active {
+      background: rgba(20, 158, 112, 0.24);
+      color: #ffffff;
+    }
+
+    /* Live AI Configuration Card */
+    .live-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .live-card.visible {
+      display: flex;
+    }
+
+    .live-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.ready {
+      background: #22c55e;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dark-input, .dark-select, .dark-textarea {
+      width: 100%;
+      background: var(--bg-input-dark);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-panel);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .dark-input:focus, .dark-select:focus, .dark-textarea:focus {
+      border-color: var(--mitra-accent);
+    }
+
+    .dark-textarea {
+      resize: vertical;
+      min-height: 92px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .field-hint a {
+      color: var(--mitra-accent);
+      text-decoration: none;
+    }
+
+    .field-hint a:hover {
+      text-decoration: underline;
+    }
+
+    .live-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .context-details summary {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 0;
+    }
+
+    .context-details summary:hover {
+      color: var(--text-primary);
+    }
+
+    .context-details[open] .dark-textarea {
+      margin-top: 7px;
+    }
+
+    /* Keyboard Shortcuts Footer */
+    .shortcuts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .shortcuts-bar kbd {
+      background: var(--bg-input-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text-secondary);
+      font-family: var(--font-panel);
+      font-size: 10.5px;
+      margin-right: 3px;
+    }
+
+    /* Floating Show Panel Button */
+    .show-panel-fab {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(21, 28, 34, 0.92);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: var(--font-panel);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+    }
+
+    .app-shell.panel-hidden .show-panel-fab {
+      display: inline-flex;
+    }
+
+    .dev-settings {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      margin-top: 2px;
+    }
+
+    .dev-settings > summary {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dev-settings > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dev-settings > summary:hover {
+      color: var(--text-secondary);
+    }
+
+    .dev-settings-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 25;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    /* Responsive: Mobile Full-Screen Native App (no bezel, sidebar becomes slide-over drawer) */
+    @media (max-width: 820px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--chat-bg);
+      }
+      .app-shell {
+        height: 100dvh;
+        width: 100vw;
+        padding: 0;
+        gap: 0;
+        display: block;
+      }
+      .phone-stage {
+        width: 100%;
+        height: 100%;
+      }
+      .phone-frame {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+      .phone-status-bar {
+        display: none;
+      }
+      .show-panel-fab {
+        display: none !important;
+      }
+      .shortcuts-bar {
+        display: none;
+      }
+      .presenter-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(90vw, 390px);
+        max-height: 100dvh;
+        background: var(--bg-panel-mobile);
+        border-left: 1px solid var(--border-subtle);
+        border-radius: 22px 0 0 22px;
+        padding: 20px 18px;
+        box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+        z-index: 30;
+        transform: translateX(105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex !important;
+      }
+      .presenter-panel.drawer-open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Floating button when presenter panel is hidden -->
+    <button class="show-panel-fab" id="showPanelFab" title="Show presenter panel (H)">
+      <span>Show Panel</span>
+      <kbd style="opacity:0.7;font-size:11px;">H</kbd>
+    </button>
+
+    <!-- ===================================================================
+         LEFT: PHONE FRAME (390×844)
+         =================================================================== -->
+    <div class="phone-stage">
+      <div class="phone-frame">
+        <div class="phone-screen chat-dark" id="phoneScreen">
+          <!-- Status bar -->
+          <div class="phone-status-bar">
+            <span id="statusClock">10:08</span>
+            <div class="phone-notch"></div>
+            <div class="status-icons" aria-hidden="true">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+                <rect x="0" y="7" width="2.5" height="4" rx="0.6"/>
+                <rect x="4" y="5" width="2.5" height="6" rx="0.6"/>
+                <rect x="8" y="2.5" width="2.5" height="8.5" rx="0.6"/>
+                <rect x="12" y="0" width="2.5" height="11" rx="0.6"/>
+              </svg>
+              <svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/>
+                <path d="M4.2 7a5.6 5.6 0 0 1 7.6 0"/>
+                <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+              </svg>
+              <svg width="21" height="11" viewBox="0 0 22 11" fill="none">
+                <rect x="0.7" y="0.7" width="18" height="9.6" rx="2.2" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="2.6" y="2.6" width="13.2" height="5.8" rx="1" fill="currentColor"/>
+                <path d="M20.2 3.7v3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Chat Header (Mitra Branding) -->
+          <div class="chat-header">
+            <button class="header-icon-btn" id="headerBackBtn" type="button" title="Switch persona" style="width:28px;height:28px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <div class="mitra-avatar"><img src="mitra-whatsapp-profile.png" alt="Mitra" /></div>
+            <div class="header-info">
+              <div class="header-title-row">
+                <span class="header-name">Mitra · FlexiLoans</span>
+                <svg class="verified-badge" viewBox="0 0 24 24" fill="none" aria-label="Verified">
+                  <path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z" fill="#35b8f0"/>
+                  <path d="M8.8 12.2l2.1 2.1 4.5-4.6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="header-subtitle" id="headerSubtitle">online</div>
+            </div>
+            <div class="header-actions">
+              <button class="header-icon-btn" id="chatThemeBtn" type="button" title="Toggle chat light / dark mode" aria-label="Toggle chat theme">
+                <svg id="themeSunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg id="themeMoonIcon" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </button>
+              <button class="header-icon-btn" id="headerMenuBtn" type="button" title="Switch business / Demo menu" aria-label="Menu">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="5" r="1.9"/>
+                  <circle cx="12" cy="12" r="1.9"/>
+                  <circle cx="12" cy="19" r="1.9"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Feed -->
+          <div class="chat-body" id="chatBody">
+            <div class="lang-pill-wrap">
+              <div class="lang-pill" id="langPill">
+                <span class="live-dot"></span>
+                <span id="langPillText">User speaks Tamil · shown in English</span>
+              </div>
+            </div>
+            <div id="messagesContainer" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+
+          <!-- WhatsApp-Native Bottom Sheet for Verified Sources -->
+          <div class="sources-sheet-backdrop" id="sourcesSheetBackdrop">
+            <div class="sources-sheet" id="sourcesSheet">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div>
+                  <div class="sheet-title">Verified public sources</div>
+                  <div class="sheet-sub">Mitra 3-step credibility check</div>
+                </div>
+                <button class="sheet-close-btn" id="closeSourcesSheetBtn" type="button" aria-label="Close">✕</button>
+              </div>
+              <div class="sheet-list" id="sourcesSheetList"></div>
+            </div>
+          </div>
+
+          <!-- Attach Popover (Live Mode) -->
+          <div class="attach-menu" id="attachMenu">
+            <button class="attach-item" data-attach="upload-photo">📷 Upload photo (Gemini Vision)</button>
+            <button class="attach-item" data-attach="gst-photo">📄 Sample: GST office notice</button>
+            <button class="attach-item" data-attach="bill-photo">🧾 Sample: Electricity bill</button>
+            <button class="attach-item" data-attach="voice-note">🎙️ Send voice note (simulated)</button>
+          </div>
+          <input type="file" id="photoUploadInput" accept="image/*" style="display:none;" />
+
+          <!-- On-Phone Guided Demo Controls (Mobile & Hidden-Panel Mode) -->
+          <div class="phone-demo-bar" id="phoneDemoBar">
+            <button class="phone-demo-btn" id="mPrevBtn" type="button" title="Previous">←</button>
+            <button class="phone-demo-btn primary" id="mPlayPauseBtn" type="button">▶ Play</button>
+            <button class="phone-demo-btn next-btn" id="mNextBtn" type="button">Next →</button>
+            <span class="phone-demo-count" id="mProgressLabel">1/14</span>
+            <button class="phone-demo-btn" id="mRestartBtn" type="button" title="Restart">↻</button>
+          </div>
+
+          <!-- Bottom Input Bar -->
+          <div class="chat-input-bar">
+            <div class="input-pill">
+              <button class="input-icon-btn" id="emojiBtn" title="Emoji" type="button">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                  <line x1="9" y1="9" x2="9.01" y2="9"/>
+                  <line x1="15" y1="9" x2="15.01" y2="9"/>
+                </svg>
+              </button>
+              <input
+                type="text"
+                class="chat-text-input"
+                id="chatInput"
+                placeholder="Message"
+                autocomplete="off"
+              />
+              <button class="input-icon-btn" id="attachBtn" title="Attach (Live mode)" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+              </button>
+            </div>
+            <button class="send-mic-btn" id="sendMicBtn" title="Send" type="button">
+              <!-- Mic icon by default; swaps to Send when typing -->
+              <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+              <svg id="sendIcon" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- ===================================================================
+         RIGHT: CLEAN JURY DEMO PANEL (Slide-over Drawer on Mobile)
+         =================================================================== -->
+    <aside class="presenter-panel" id="presenterPanel">
+      <div class="panel-header">
+        <div>
+          <div class="brand-eyebrow">FlexiLoans // Demo</div>
+          <div class="brand-title">Try <span class="accent">Mitra</span></div>
+        </div>
+        <button class="panel-icon-btn" id="hidePanelBtn" title="Hide panel (H)">
+          Close
+        </button>
+      </div>
+
+      <!-- Mode Switch: Live AI vs Guided Demo -->
+      <div class="mode-switch" role="tablist">
+        <button class="mode-btn active" id="modeLiveBtn" role="tab">
+          <span>Live Chat</span>
+        </button>
+        <button class="mode-btn" id="modeScriptBtn" role="tab">
+          <span>Guided Demo</span>
+        </button>
+      </div>
+
+      <!-- LIVE MODE QUICK ACTION -->
+      <div id="liveCard" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="scenario-card active" style="cursor:default;">
+          <div class="sc-biz" style="margin-bottom:4px;">Fresh onboarding</div>
+          <div class="sc-town" style="white-space:normal;line-height:1.45;">Chat as yourself or try any small business. Mitra asks your language, learns about your business, and adapts live.</div>
+        </div>
+        <button class="ctrl-btn primary" id="liveRestartBtn" type="button">
+          ↻ Start fresh
+        </button>
+      </div>
+
+      <!-- SCRIPTED PLAYBACK CONTROLS -->
+      <div class="controls-card" id="scriptControlsCard" style="display:none;">
+        <div class="section-label" style="margin-bottom:0;">
+          <span>Walkthrough</span>
+          <span class="section-label-meta" id="progressLabel">0 / 14</span>
+        </div>
+        <div class="walkthrough-progress-track">
+          <div class="walkthrough-progress-fill" id="progressFill"></div>
+        </div>
+        <div class="controls-row">
+          <button class="ctrl-btn" id="prevBtn" title="Previous (←)" style="flex:0.85;">← Prev</button>
+          <button class="ctrl-btn primary" id="playPauseBtn" title="Play / Pause (P)" style="flex:1.15;">▶ Play</button>
+          <button class="ctrl-btn" id="nextBtn" title="Next (→ or Space)" style="flex:0.85;">Next →</button>
+          <button class="ctrl-btn" id="restartBtn" title="Restart (R)" style="flex:0 0 38px;padding:9px 0;">↻</button>
+        </div>
+        <div class="speed-row">
+          <span>Speed</span>
+          <div class="speed-pills">
+            <button class="speed-pill active" data-speed="1">1×</button>
+            <button class="speed-pill" data-speed="1.5">1.5×</button>
+            <button class="speed-pill" data-speed="2">2×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO PICKER (8 MSME PERSONAS — Shown in Guided Demo) -->
+      <div id="scenarioSection" style="display:none;">
+        <div class="section-label">
+          <span>Business owners</span>
+        </div>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+      </div>
+
+      <!-- COLLAPSED DEVELOPER / API SETTINGS (Hidden from Jury by default) -->
+      <details class="dev-settings" id="devSettings">
+        <summary>
+          <span>⚙ Settings</span>
+          <span class="status-badge" style="font-size:11px;font-weight:500;">
+            <span class="status-dot" id="apiStatusDot"></span>
+            <span id="apiStatusText">Checking…</span>
+          </span>
+        </summary>
+        <div class="dev-settings-body">
+          <div class="field-row">
+            <select class="dark-select" id="modelSelect" style="flex:1;">
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Default)</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            </select>
+            <button class="ctrl-btn" id="refreshModelsBtn" type="button" title="Fetch available models" style="flex:0 0 auto;padding:8px 10px;">
+              ↻ Models
+            </button>
+          </div>
+
+          <div class="field-row" id="apiKeyRow">
+            <input
+              type="password"
+              class="dark-input"
+              id="apiKeyInput"
+              placeholder="Paste Google AI Studio API key (AIza...)"
+              style="flex:1;"
+            />
+            <button class="ctrl-btn" id="testKeyBtn" type="button" style="flex:0 0 auto;padding:8px 12px;min-width:68px;">
+              Test
+            </button>
+          </div>
+          <div id="testResultBanner" style="display:none;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:8px;word-break:break-word;"></div>
+
+          <button class="ctrl-btn" id="liveAiOpenerBtn" type="button" title="Ask Gemini to write a fresh proactive template opener">
+            ✦ Generate Fresh AI Opener
+          </button>
+
+          <details class="context-details">
+            <summary>Persona Data Context</summary>
+            <textarea class="dark-textarea" id="contextEditor" spellcheck="false"></textarea>
+          </details>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. MITRA SYSTEM PROMPT (from mitra-system-prompt.md)
+       Edit this constant to refine Mitra's personality or instructions.
+       ===================================================================== */
+    const MITRA_SYSTEM_PROMPT = `You are **Mitra**, a WhatsApp business companion for FlexiLoans MSME clients in India (Tier 3/4 towns: powerlooms, transporters, caterers, workshops, clinics, spice units, wholesalers, tailors).
+
+## HARD RULES (NEVER BREAK THESE)
+1. **Short WhatsApp bubbles:** Reply in 2 to 3 short paragraphs separated by a blank line. Max 2 short sentences per paragraph. Never write a wall of text.
+2. **Plain text only:** No markdown, no **bold**, no bullet lists, no headers, no em dashes (—) or en dashes (–). Use simple commas and full stops.
+3. **Strict grounding:** ONLY quote numbers that appear in User Context or Live Verified Public Data below. Never invent balances, dates, or rates. If something isn't in the data (cash, stock, quotes, bookings), ask for it.
+4. **English + Indian languages only:** Match the exact language and script of the user's latest message (English, Hinglish, Tanglish, Marathi, Punjabi, Telugu, Kannada, Gujarati, Bengali, etc.). If they write in a non-Indian foreign language (Latin, French, etc.), politely reply in English. In native scripts, use natural words (say "भरना है", not "ड्यू है"); keep only GST, EMI, UPI, CA in English.
+5. **No repeated greetings:** Never start a follow-up reply with Namaste/Vanakkam/Namaskar/Sat Sri Akal once the chat has started.
+6. **Emergencies & off-topic:** For real emergencies (drowning, fire, accident, medical, self-harm), do NOT counsel or ask questions; immediately give emergency numbers (112, 108, 100, 101, 14416) in 1–2 direct lines. For unrelated topics (trivia, politics, personal advice), politely decline in 1 line and return to business.
+
+## TONE & VOCABULARY
+- Warm, respectful, humble friend who is good with numbers. Never pushy, never robotic, never scolding.
+- Use their honorific from User Context (ji, garu, Dr., etc.).
+- Everyday Indian MSME words: *staff salary* (not wages/payroll), *party* / *customer* (not vendor/client), *baaki / pending payment*, *hisaab*, *rough estimate* (not illustrative), *money left over* (not surplus), *message* (not ping), *CA*.
+- Never use "it's not X, it's Y" phrasing or AI filler ("let's dive in", "rest assured", "crucial", "navigate").
+- No emojis next to debt, EMIs, or shortfalls. End with one easy question or next step.
+
+## WHAT YOU DO & DON'T DO
+- **You help with:** Cash-flow reminders, late-party reminders, cost spikes, season planning, one-buyer risk, rough EMI affordability, GST deadlines, government schemes, explaining notices, comparing loan offers.
+- **Drafting reminders:** Put your short intro followed by a colon and the clean draft in double quotes, e.g. Here's a message you can forward: "Vanakkam..."
+- **Blind spots:** Cash is invisible; you only see linked bank accounts, GST filings, FlexiLoans records, and verified public data. Hedge bill matches ("looks unpaid"). If you guess wrong, admit it plainly in one line and re-check.
+- **Loans & RM handoff:** You can share EMI/due date/pre-approved limit, but NEVER approve, delay, or alter loans. For EMI delays, restructuring, new finance, or anxiety, hand off to their RM:
+  "That's something your RM can sort out, so I'm bringing in [Name]. She's read our chat, so you won't have to explain again."
+  If the RM is online, add a paragraph starting with \`[RM: Name, FlexiLoans RM]\`. Once the RM joins, stay in character as that RM until the RM explicitly wraps up and starts Mitra's next paragraph with \`[MITRA]\`.
+
+## USER CONTEXT
+{{USER_CONTEXT}}`;
+
+    const FRESH_ONBOARDING_CONTEXT = `Name: Unknown (ask naturally during onboarding)
+Language: Unknown yet (switch immediately to whatever language/script the user picks or writes in)
+Business: Unknown yet (ask what kind of business they run and which town/city they are in)
+Linked accounts: None linked yet (this is a fresh first-time chat; do NOT invent bank balances, GST filings, or loan numbers — ask the user for any numbers they want to work with, or help with a business question, a late-party reminder, a notice photo, or public market/scheme info)
+RM: Priya (online, available if they need human help with a FlexiLoans loan)
+Onboarding flow:
+1. When they pick a language, NEVER say robotic phrases like "welcome to this language" or "is bhasha mein swagat hai". Just acknowledge briefly ("Badhiya!" / "Great!" / "Super!") and ask their name and what business they run in one natural sentence (for example: "Badhiya! Aapka naam kya hai, aur aap kaunsa business chalate hain?").
+2. Once you know their name and business, ask what they'd like help with today (e.g. a cash-flow question, a late party, rising costs, a GST notice, or checking if they can afford new equipment).
+3. Keep every reply to 1–2 short, natural WhatsApp bubbles. Never dump a long menu of options.`;
+
+    /* =====================================================================
+       2. SCENARIOS DATA (8 MSME personas — easy to edit)
+       Each scenario includes:
+       - `context`: injected into MITRA_SYSTEM_PROMPT during Live AI Mode
+       - `messages`: scripted playback sequence (always starts with Mitra!)
+       ===================================================================== */
+    const SCENARIOS = [
+      {
+        id: 1,
+        business: "Powerloom unit",
+        place: "Erode, Tamil Nadu",
+        language: "Tanglish ↔ EN",
+        langBadge: "Switches live: English → Tanglish",
+        user: "Senthil",
+        curveball: null,
+        flow: "Mitra opens in English → Senthil replies in Tanglish → Mitra switches to Tanglish, spots the Saturday salary gap, and drafts a polite reminder → Resolved when Murugan Textiles pays.",
+        context: `Name: Senthil  ·  Honorific: none (use Senthil)  ·  Language: Tamil / Tanglish
+Business: Powerloom unit, Erode, Tamil Nadu
+Linked accounts: Karur Vysya Bank Current A/c (Account Aggregator)
+Bank summary: Current balance ₹41,000. Weekly Saturday staff salary averages ₹68,000. Regular party Murugan Textiles usually pays ~₹52,000 every Thursday; nothing received yet this week.
+GST summary: Regular GST filer, GSTR-3B up to date. Invoice to Murugan Textiles for ₹52,000 issued 9 days ago.
+Loan: Active FlexiLoans working capital loan, EMI ₹18,500 due 10th of month (paid on time for 14 months), pre-approved top-up limit ₹2.5 lakh
+RM: Deepa (online, 9:30 am – 6:30 pm)
+Public data: None needed`,
+        messages: [
+          { from: "mitra", type: "template", text: "Vanakkam Senthil! Saturday staff salary ku munnadi unga account la oru mukkiyamaana vishayam irukku. Konjam paaklama?", time: "10:02" },
+          { from: "user", type: "text", text: "Enna vishayam? Sollu", time: "10:05" },
+          { from: "mitra", type: "text", text: "Oru chinna update Senthil. Saturday staff salary around ₹68,000 aagum, aana ippo account la ₹41,000 dhaan irukku.", time: "10:05" },
+          { from: "mitra", type: "text", text: "Murugan Textiles usually Thursday kulla payment anuppuvanga, aana innikku varaikkum ₹52,000 credit aagala. Adhu dhaan gap.", time: "10:05" },
+          { from: "user", type: "text", text: "Aama, indha thadava konjam late pannitanga", time: "10:06" },
+          { from: "mitra", type: "text", text: "Parava illa, nadakkum! Avangalukku anuppa oru polite reminder ezhudhi tharattuma?", time: "10:06", buttons: ["Aama, ezhudhu", "Ippo vendaam"] },
+          { from: "user", type: "text", text: "Aama, aana harsh ah irukka koodathu. Old party", time: "10:07" },
+          { from: "mitra", type: "text", text: "Kavalai padathinga, romba friendly ah irukkum. Idho:", draft: "Vanakkam Murugan anna, business nalla pogudha? Last week fabric ₹52,000 pathi oru chinna reminder. Thursday kulla anuppina Saturday staff salary ku romba help ah irukkum. Nandri, Senthil.", time: "10:07" },
+          { from: "user", type: "text", text: "Super, anupren", time: "10:08" },
+          { from: "mitra", type: "text", text: "Done! Payment account la credit aanadhum udane message panren.", time: "10:08" },
+          { type: "divider", text: "Wednesday" },
+          { from: "mitra", type: "template", text: "Good news, Senthil! Murugan Textiles kitta irundhu ₹52,000 vandhuruchu. Saturday salary ku no tension.", time: "11:42" },
+          { from: "user", type: "text", text: "Super. Thank you", time: "11:50" },
+          { from: "mitra", type: "text", text: "Anytime Senthil! Next time Saturday tight ah irundhaalum, konjam munnadiye solren.", time: "11:50" }
+        ]
+      },
+      {
+        id: 2,
+        business: "Tempo transporter",
+        place: "Ludhiana, Punjab",
+        language: "Punjabi · ਗੁਰਮੁਖੀ",
+        langBadge: "Switches live: Hinglish → Punjabi (ਗੁਰਮੁਖੀ)",
+        user: "Gurpreet ji",
+        curveball: "Mitra guesses wrong",
+        flow: "Mitra flags a ₹9,200 jump in diesel spend → Gurpreet switches to Gurmukhi script to correct Mitra's guess → Mitra mirrors in Gurmukhi and spots double fill-ups near the mandi.",
+        context: `Name: Gurpreet Singh  ·  Honorific: ji  ·  Language: Punjabi
+Business: Tempo transport (3 light commercial tempos), Ludhiana, Punjab
+Linked accounts: HDFC Current A/c (Account Aggregator)
+Bank summary: Current balance ₹1.18 lakh. Diesel UPI spend this month is ₹48,200 vs usual ₹39,000 (+₹9,200). 6 days this month show two separate fill-ups at Gill Filling Station near Grain Mandi (₹2,800–₹3,200 each).
+GST summary: Composition / GTA exempt
+Loan: Active FlexiLoans business loan, EMI ₹24,000 due 5th (on time), pre-approved limit ₹3 lakh
+RM: Harpreet (online)
+Public data: Punjab diesel price rose ₹1.40/litre this month (~₹1,500 impact on usual volume)`,
+        messages: [
+          { from: "mitra", type: "template", text: "Sat Sri Akal Gurpreet ji! Iss mahine diesel da kharch thoda zyada lag reha hai. Dekhna chahoge?", time: "09:15" },
+          { from: "user", type: "text", text: "Haan ji, ki hoya?", time: "09:18" },
+          { from: "mitra", type: "text", text: "Iss mahine diesel te ₹48,200 kharch ho gaye ne. Usually tussi ₹39,000 de aas-paas rehnde ho.", time: "09:18" },
+          { from: "mitra", type: "text", text: "Punjab ch diesel thoda mehenga hoya, par oh sirf ₹1,500 da farak hai. Ki iss mahine trips zyada lagge?", time: "09:19", buttons: ["Haan, extra trips", "ਨਹੀਂ, ਓਹੀ ਟ੍ਰਿਪ ਸੀ"] },
+          { from: "user", type: "text", text: "ਨਹੀਂ, ਓਹੀ ਟ੍ਰਿਪ ਸੀ। ਤਾਂ ਹੀ ਪੁੱਛ ਰਿਹਾ ਹਾਂ", time: "09:21" },
+          { from: "mitra", type: "text", text: "ਓਹ, ਮੇਰਾ ਅੰਦਾਜ਼ਾ ਗਲਤ ਸੀ, ਮਾਫ਼ ਕਰਨਾ ਜੀ! ਮੈਂ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰਦਾ ਹਾਂ।", time: "09:21" },
+          { from: "mitra", type: "text", text: "ਜ਼ਿਆਦਾ ਖਰਚ 6 ਦਿਨਾਂ ਵਿੱਚ ਹੋਇਆ ਹੈ ਜਿੱਥੇ ਮੰਡੀ ਵਾਲੇ ਗਿੱਲ ਪੰਪ ਤੇ ਇੱਕੋ ਦਿਨ ਦੋ ਵਾਰ ਡੀਜ਼ਲ ਪਵਾਇਆ ਗਿਆ। ਕੀ ਕੋਈ ਟੈਂਪੋ ਜ਼ਿਆਦਾ ਡੀਜ਼ਲ ਖਾ ਰਿਹਾ ਹੈ?", time: "09:22" },
+          { from: "user", type: "text", text: "ਇੱਕੋ ਦਿਨ ਦੋ ਵਾਰ? ਉਹ ਤਾਰੀਖਾਂ ਭੇਜੋ", time: "09:24" },
+          { from: "mitra", type: "text", text: "ਜ਼ਰੂਰ ਜੀ। 4, 9, 12, 16, 19 ਅਤੇ 22 ਤਾਰੀਖ ਨੂੰ ਸ਼ਾਮ 7 ਤੋਂ 9 ਵਜੇ ਦੇ ਵਿਚਕਾਰ, ਲਗਭਗ ₹2,900 ਹਰ ਵਾਰ। ਮੈਨੂੰ ਸਿਰਫ਼ UPI ਪੇਮੈਂਟ ਦਿਸਦੀ ਹੈ, ਟੈਂਪੋ ਨੰਬਰ ਨਹੀਂ।", time: "09:24" },
+          { from: "user", type: "text", text: "ਉਹ ਰਾਤ ਵਾਲਾ ਰੂਟ ਹੈ। ਅੱਜ ਹੀ ਮਾਈਲੇਜ ਬੁੱਕ ਚੈੱਕ ਕਰਦਾ ਹਾਂ", time: "09:26" },
+          { from: "mitra", type: "text", text: "ਬਹੁਤ ਵਧੀਆ ਗੁਰਪ੍ਰੀਤ ਜੀ। ਮੈਂ ਇਸ ਹਫ਼ਤੇ ਪੰਪ ਦੇ ਖਰਚੇ ਤੇ ਨਜ਼ਰ ਰੱਖਾਂਗਾ, ਜੇ ਫਿਰ ਇੱਕੋ ਦਿਨ ਦੋ ਵਾਰ ਡੀਜ਼ਲ ਪਿਆ ਤਾਂ ਦੱਸ ਦਿਆਂਗਾ।", time: "09:26" }
+        ]
+      },
+      {
+        id: 3,
+        business: "Event caterer",
+        place: "Warangal, Telangana",
+        language: "Telugu · తెలుగు",
+        langBadge: "Voice notes + Telugu (తెలుగు) switch",
+        user: "Kavitha garu",
+        curveball: "Big booking cancelled",
+        flow: "Voice-note season planning for wedding rush → Kavitha switches to Telugu script when her biggest order postpones → Mitra recalculates in Telugu without pushing credit.",
+        context: `Name: Kavitha  ·  Honorific: garu  ·  Language: Telugu
+Business: Event catering, Warangal, Telangana
+Linked accounts: SBI Current A/c (Account Aggregator)
+Bank summary: Current balance ₹1.45 lakh. Last wedding season (Nov–Dec) upfront spend on groceries, gas & helpers was ~₹2.8 lakh before client balances arrived.
+GST summary: Regular GST, filings current
+Loan: Active FlexiLoans loan, EMI ₹16,200 due 12th (on time), pre-approved limit ₹2 lakh
+RM: Srinivas (online)
+Public data: Telangana wedding peak dates Nov 14 – Dec 10`,
+        messages: [
+          { from: "mitra", type: "template", text: "Namaskaram Kavitha garu! Wedding season starts in 3 weeks, and I checked your account balance for you. Want to look at it together?", time: "16:10" },
+          { from: "user", type: "voice", duration: "0:14", transcript: "Yes Mitra, I have four weddings booked next month, including a big 800-plate reception. I think I'll need around ₹2.5 lakh upfront for rations and staff." },
+          { from: "mitra", type: "voice", duration: "0:11", transcript: "Busy month ahead! Right now your account has about ₹1.45 lakh, so if advances come in late, we'd have a gap of roughly ₹1 lakh." },
+          { from: "mitra", type: "voice", duration: "0:09", transcript: "Have any of the four families paid their advance yet, or is that still coming in?" },
+          { from: "user", type: "text", text: "ఒక బాధాకరమైన విషయం మిత్రా. ఆ 800-ప్లేట్ పెళ్లి ఫిబ్రవరికి వాయిదా పడింది", time: "16:15" },
+          { from: "mitra", type: "text", text: "అయ్యో కవిత గారు, అంత పెద్ద ఆర్డర్ వాయిదా పడితే నిజంగా బాధగా ఉంటుంది.", time: "16:15" },
+          { from: "mitra", type: "text", text: "మిగిలిన మూడు పెళ్లిళ్ల లెక్క ఒకసారి చూద్దాం. ఆ మూడింటికి ముందుగా ఎంత ఖర్చు అవుతుంది?", time: "16:16" },
+          { from: "user", type: "text", text: "మూడింటికి కలిపి సుమారు ₹1.3 lakh అవుతుంది", time: "16:17" },
+          { from: "mitra", type: "text", text: "అదొక్కటి ఊరట కవిత గారు. మీ అకౌంట్‌లో ఉన్న ₹1.45 lakh తో ₹1.3 lakh సులభంగా సరిపోతుంది, అదనపు లోన్ అవసరం లేదు.", time: "16:17" },
+          { from: "mitra", type: "text", text: "మిగిలిన అడ్వాన్స్‌లు వచ్చాయో లేదో 10వ తారీఖున మళ్ళీ గుర్తు చేయమంటారా?", time: "16:18", buttons: ["అవును, 10న గుర్తు చేయి", "నేనే మెసేజ్ చేస్తాను"] },
+          { from: "user", type: "text", text: "అవును, 10న గుర్తు చేయి", time: "16:19" },
+          { from: "mitra", type: "text", text: "సరే కవిత గారు! 10వ తారీఖున మీ బ్యాలెన్స్ చూసి మెసేజ్ చేస్తాను.", time: "16:19" }
+        ]
+      },
+      {
+        id: 4,
+        business: "Auto workshop",
+        place: "Indore, Madhya Pradesh",
+        language: "Hindi · हिन्दी",
+        langBadge: "Native Hindi (हिन्दी) + Photo notice",
+        user: "Rajesh ji",
+        curveball: "GST notice scare",
+        flow: "Full Hindi (Devanagari) flow: Mitra flags GST due date → Rajesh sends a photo of a scary GST office notice → Mitra reassures him first ('fine nahi hai'), explains clearly, points to his CA.",
+        context: `Name: Rajesh Sharma  ·  Honorific: ji  ·  Language: Hindi
+Business: Two-wheeler & car repair workshop, Indore, Madhya Pradesh
+Linked accounts: Bank of Baroda Current A/c (Account Aggregator)
+Bank summary: Current balance ₹84,000. Monthly spare parts purchases ~₹1.1 lakh.
+GST summary: Regular quarterly filer. GSTR-3B due on the 20th. One supplier invoice from August (₹42,000) shows a mismatch between GSTR-2B and claimed ITC.
+Loan: Active FlexiLoans loan, EMI ₹11,800 due 15th (on time), pre-approved limit ₹1.5 lakh
+RM: Amit (online)
+Public data: GST ASMT-10 is a scrutiny intimation for mismatch, not a penalty order; 30 days to reply via portal.`,
+        messages: [
+          { from: "mitra", type: "template", text: "नमस्ते राजेश जी! मित्र की तरफ से ज़रूरी बात: आपका GST रिटर्न 20 तारीख तक भरना है और एक चीज़ देखनी है। क्या अभी बात कर सकते हैं?", time: "11:05" },
+          { from: "user", type: "text", text: "अच्छा हुआ आपने मैसेज किया। आज GST ऑफिस से एक चिट्ठी आई है, डर लग रहा है कि कोई जुर्माना न हो", time: "11:09" },
+          { from: "mitra", type: "text", text: "घबराइए मत राजेश जी, उसकी एक साफ फोटो भेजिए। साथ में देख लेते हैं।", time: "11:09" },
+          { from: "user", type: "photo", caption: "GST ऑफिस का नोटिस (ASMT-10)", time: "11:11" },
+          { from: "mitra", type: "text", text: "पहले अच्छी खबर: यह कोई जुर्माना नहीं है।", time: "11:11" },
+          { from: "mitra", type: "text", text: "इसमें बस यह पूछा है कि अगस्त में आपने जो टैक्स क्रेडिट लिया था, वह आपके स्पेयर पार्ट्स सप्लायर के भरे हुए बिल से करीब ₹7,500 ज्यादा दिख रहा है। जवाब देने के लिए 30 दिन का समय है।", time: "11:12" },
+          { from: "user", type: "text", text: "ओह शुक्र है! अब मुझे क्या करना होगा?", time: "11:13" },
+          { from: "mitra", type: "text", text: "यह फोटो और अगस्त के पार्ट्स वाले बिल अपने CA को भेज दीजिए। वे GST पोर्टल पर छोटा सा जवाब भेज देंगे या सप्लायर से जांच कर लेंगे।", time: "11:13" },
+          { from: "mitra", type: "text", text: "मैं टैक्स सलाह नहीं दे सकता, इसलिए CA जी ही इसे सही से बंद करेंगे। क्या अगले मंगलवार याद दिला दूं कि उन्होंने जवाब भेज दिया?", time: "11:14", buttons: ["हां, अगले मंगलवार", "नहीं, अभी कॉल करता हूं"] },
+          { from: "user", type: "text", text: "हां, अगले मंगलवार", time: "11:15" },
+          { from: "mitra", type: "text", text: "पक्का राजेश जी! मंगलवार सुबह आपको मैसेज कर दूंगा।", time: "11:15" }
+        ]
+      },
+      {
+        id: 5,
+        business: "Neighbourhood clinic",
+        place: "Mysuru, Karnataka",
+        language: "Kanglish ↔ EN",
+        langBadge: "Switches live: English → Kanglish → English",
+        user: "Dr. Meenakshi",
+        curveball: "Cash blind spot",
+        flow: "Mitra checks in in English → Dr. Meenakshi replies in Kanglish about cash patients → Mitra mirrors in Kanglish → Dr. Meenakshi switches back to English for ECG affordability → Mitra switches back cleanly.",
+        context: `Name: Dr. Meenakshi  ·  Honorific: Dr.  ·  Language: Kannada / English
+Business: General practice & diagnostics clinic, Mysuru, Karnataka
+Linked accounts: Canara Bank Current A/c (Account Aggregator)
+Bank summary: Current balance ₹2.1 lakh. Average monthly bank surplus after rent & nurse salaries is ~₹55,000 (cash receipts not visible). This week's UPI deposits are ₹14,000 vs usual ₹26,000.
+GST summary: Healthcare services exempt
+Loan: Active FlexiLoans equipment loan, EMI ₹14,000 due 7th (18 months clean record), pre-approved limit ₹4 lakh
+RM: Kavya (online)
+Public data: Illustrative equipment EMI for ₹1.8 lakh over 24 months at ~18% p.a. is roughly ₹9,000/month`,
+        messages: [
+          { from: "mitra", type: "template", text: "Namaskara Dr. Meenakshi! I noticed a change in your clinic's bank deposits this week that I wanted to check with you. Free for a quick look?", time: "18:30" },
+          { from: "user", type: "text", text: "Hi Mitra, yella ok na?", time: "18:34" },
+          { from: "mitra", type: "text", text: "Ee week UPI deposits sumaru ₹14,000 bandide, usual aagi ₹26,000 irutte. Clinic swalpa quiet itta, illa cash collection jasthi na?", time: "18:34" },
+          { from: "user", type: "text", text: "Actually tumba busy ittu! Senior citizens ella cash kottaru ee week", time: "18:36" },
+          { from: "mitra", type: "text", text: "Oh super, busy week antha keli khushi aaythu! Nanage Canara Bank account mathra kaansutte, so cash collection kaansalla.", time: "18:36" },
+          { from: "user", type: "text", text: "Also wanted to ask, can I afford a new ECG machine for ₹1.8 lakh?", time: "18:38" },
+          { from: "mitra", type: "text", text: "Fair question! On a rough 2-year loan, ₹1.8 lakh works out to an EMI of about ₹9,000 a month. That's a rough estimate, the exact offer comes from FlexiLoans.", time: "18:38" },
+          { from: "mitra", type: "text", text: "From your bank account alone, you usually have about ₹55,000 left each month after rent, staff salary and your current ₹14,000 EMI. So ₹9,000 looks very comfortable.", time: "18:39" },
+          { from: "mitra", type: "text", text: "You also have a ₹4 lakh pre-approved limit if you ever want to explore it. No need to decide now, want me to ask your RM Kavya to share exact terms?", time: "18:39", buttons: ["Yes, ask Kavya", "Not right now"] },
+          { from: "user", type: "text", text: "Not right now, let me check with two dealers first", time: "18:41" },
+          { from: "mitra", type: "text", text: "Makes total sense. Message me whenever you have the final quote and we can re-check the numbers.", time: "18:41" }
+        ]
+      },
+      {
+        id: 6,
+        business: "Spice & food unit",
+        place: "Nashik, Maharashtra",
+        language: "Marathi · मराठी",
+        langBadge: "Switches live: Hinglish/Marathi → मराठी",
+        user: "Farhan ji",
+        curveball: "One-buyer risk",
+        flow: "Mitra celebrates a strong month in Marathi-English → gently flags 65% dependency on one party → Farhan switches to Marathi Devanagari for PMFME subsidy details → Mitra answers in Marathi.",
+        context: `Name: Farhan  ·  Honorific: ji  ·  Language: Marathi / Hinglish
+Business: Packaged spice & masala unit, Nashik, Maharashtra
+Linked accounts: Axis Bank Current A/c (Account Aggregator)
+Bank summary: Current balance ₹1.92 lakh. Last month inflows ₹6.4 lakh (highest in 6 months!). ₹4.15 lakh (~65%) came from one party: Mahalaxmi Traders.
+GST summary: Regular GST, Udyam registration status unknown (must ask)
+Loan: Active FlexiLoans loan, EMI ₹22,000 due 10th (on time), pre-approved limit ₹3.5 lakh
+RM: Snehal (online)
+Public data: PMFME scheme gives 35% credit-linked subsidy (up to ₹10 lakh) for micro food processing units with Udyam & FSSAI registration.`,
+        messages: [
+          { from: "mitra", type: "template", text: "Namaskar Farhan ji! Last month cha hisaab ready aahe, aani sales madhe ek mahatvachi goshta disli. Saangu ka?", time: "13:05" },
+          { from: "user", type: "text", text: "Haha thanks! Festive orders khoop heavy hote", time: "13:08" },
+          { from: "mitra", type: "text", text: "Last month account madhe around ₹6.4 lakh aale, April nantar cha best month! 🎉", time: "13:08" },
+          { from: "mitra", type: "text", text: "Ek chhoti goshta disli: tyaatle around ₹4.15 lakh ekach party, Mahalaxmi Traders kadun aale. Mhanje almost 65% sales.", time: "13:09" },
+          { from: "user", type: "text", text: "Ho barobar, tyanni sagla garam masala stock ghetla. Kahi problem aahe ka?", time: "13:11" },
+          { from: "mitra", type: "text", text: "Aaj kahi problem nahi, fakt lakshat thevnya sarkha aahe. Kadhi tyancha payment late zhala tar cash tight hou shakte.", time: "13:11" },
+          { from: "user", type: "text", text: "बरोबर आहे. मला खरं तर रिटेल दुकानांसाठी एक छोटा पाउच-पॅकिंग मशीन घ्यायचं आहे", time: "13:13" },
+          { from: "mitra", type: "text", text: "छान प्लॅन आहे फरहान जी! तुम्हाला सरकारच्या PMFME योजनेत फूड-प्रोसेसिंग मशीनवर 35% सबसिडी मिळू शकते.", time: "13:13" },
+          { from: "mitra", type: "text", text: "एक छोटा प्रश्न, कारण हे तुमच्या डेटामध्ये दिसत नाही: तुमच्याकडे उद्यम (Udyam) रजिस्ट्रेशन आणि FSSAI लायसन्स दोन्ही आहेत का?", time: "13:14", buttons: ["हो, दोन्ही आहेत", "फक्त FSSAI आहे", "अजून नाही"] },
+          { from: "user", type: "text", text: "हो, दोन्ही आहेत", time: "13:15" },
+          { from: "mitra", type: "text", text: "उत्तम, तुम्ही PMFME पोर्टलवर अर्ज करू शकता. मी तुमच्या वतीने अर्ज करू शकत नाही, पण लागणाऱ्या कागदपत्रांची छोटी यादी पाठवू का?", time: "13:15" }
+        ]
+      },
+      {
+        id: 7,
+        business: "Garment wholesaler",
+        place: "Surat, Gujarat",
+        language: "Gujarati · ગુજરાતી",
+        langBadge: "Native Gujarati (ગુજરાતી) + RM handoff",
+        user: "Ramesh ji",
+        curveball: "EMI stress → RM handoff",
+        flow: "Full Gujarati (native script) flow: EMI reminder → Ramesh shares his stress about pending Diwali bills → Mitra calms him with his 16-month clean record and hands off to Priya (RM) in Gujarati.",
+        context: `Name: Ramesh Patel  ·  Honorific: ji  ·  Language: Gujarati
+Business: Saree & garment wholesale, Surat, Gujarat
+Linked accounts: ICICI Current A/c (Account Aggregator)
+Bank summary: Current balance ₹28,000. Two regular parties owe ~₹1.1 lakh from Diwali billing.
+GST summary: Regular GST, active
+Loan: Active FlexiLoans loan, EMI ₹42,000 due on the 5th (4 days away). Clean 16-month repayment track record; never missed an EMI. Pre-approved limit ₹5 lakh.
+RM: Priya (online right now, available until 6:30 pm)
+Public data: None`,
+        messages: [
+          { from: "mitra", type: "template", text: "નમસ્તે રમેશ જી! મિત્ર તરફથી જરૂરી વાત: તમારો ₹42,000 નો EMI 5 તારીખે આવી રહ્યો છે અને ખાતાનું બેલેન્સ થોડું ઓછું દેખાય છે. શું આપણે સાથે મળીને જોઈ શકીએ?", time: "14:20" },
+          { from: "user", type: "text", text: "મિત્ર, બહુ ટેન્શન થાય છે. બે પાર્ટીના દિવાળીના બિલ હજી આવ્યા નથી, ખાતામાં ફક્ત ₹28,000 છે", time: "14:24" },
+          { from: "mitra", type: "text", text: "સમજી શકું છું રમેશ જી, આ ખરેખર ચિંતાનો સમય છે. શાંતિથી સાથે મળીને રસ્તો કાઢીએ.", time: "14:24" },
+          { from: "mitra", type: "text", text: "પહેલી વાત, EMI 5 તારીખે છે એટલે હજી ચાર દિવસ બાકી છે. અને તમે સતત 16 EMI સમયસર ભર્યા છે, એનો બહુ મોટો ફરક પડે છે.", time: "14:25" },
+          { from: "user", type: "text", text: "શું તારીખ 5 દિવસ આગળ થઈ શકે? મારા પૈસા 9 તારીખ સુધીમાં આવી જશે", time: "14:26" },
+          { from: "mitra", type: "text", text: "હું પોતે EMI તારીખ બદલી શકતો નથી, પણ તમારા RM આમાં મદદ કરી શકે છે. હું પ્રિયા જી ને આ જ ચેટમાં જોડી રહ્યો છું.", time: "14:27" },
+          { from: "mitra", type: "text", text: "તેમણે આપણી આખી વાત વાંચી લીધી છે, એટલે તમારે ફરી સમજાવવું નહીં પડે. તે આજે જ તમને અહીં મેસેજ કરશે.", time: "14:27" },
+          { type: "divider", text: "2:41 pm" },
+          { from: "rm", name: "Priya, FlexiLoans RM", type: "text", text: "નમસ્તે રમેશ જી, હું પ્રિયા, FlexiLoans માંથી. મિત્ર એ તમારા દિવાળીના બાકી પેમેન્ટ વિશે જણાવ્યું.", time: "14:41" },
+          { from: "rm", name: "Priya, FlexiLoans RM", type: "text", text: "તમારો રેકોર્ડ બહુ સારો છે, એટલે 5 તારીખ પહેલાં આપણે સારો વિકલ્પ જોઈ લઈશું. સાંજે 4 વાગ્યે 5 મિનિટ વાત થઈ શકે?", time: "14:41", buttons: ["હા, 4 વાગ્યે કોલ કરો", "6 વાગ્યા પછી ચાલશે"] },
+          { from: "user", type: "text", text: "હા, 4 વાગ્યે કોલ કરો. તમારા બંનેનો ખૂબ આભાર", time: "14:43" }
+        ]
+      },
+      {
+        id: 8,
+        business: "Tailoring & boutique",
+        place: "Siliguri, West Bengal",
+        language: "Benglish ↔ বাংলা",
+        langBadge: "Switches live: Benglish → বাংলা (Bengali)",
+        user: "Ananya",
+        curveball: "Comparing loan offers",
+        flow: "Ananya replies in Benglish about 4 Juki machines → Mitra compares the two loan offers in Benglish → Ananya switches to Bengali script → Mitra closes warmly in Bengali with zero push.",
+        context: `Name: Ananya  ·  Honorific: none (use Ananya)  ·  Language: Bengali
+Business: Tailoring & ethnic boutique (6 tailors), Siliguri, West Bengal
+Linked accounts: HDFC Current A/c (Account Aggregator)
+Bank summary: Current balance ₹96,000. Monthly net surplus ~₹42,000 after staff salary & shop rent.
+GST summary: Below threshold (unregistered)
+Loan: Active FlexiLoans loan, EMI ₹9,500 due 18th (on time), pre-approved top-up limit ₹1.5 lakh
+RM: Ritu (online)
+Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). Offer B: ₹1 lakh @ 12 months, EMI ₹9,200 (total ₹1,10,400).`,
+        messages: [
+          { from: "mitra", type: "template", text: "Nomoshkar Ananya! Puja-r por masher hisheb ready, ar ebar haate bhalo taka becheche. Hisheb ta dekhben na next plan korbo?", time: "17:02" },
+          { from: "user", type: "text", text: "Nomoshkar! Haan, ektu shanti pelam. 4-te Juki machine nebo bhabchi", time: "17:06" },
+          { from: "mitra", type: "text", text: "Bhalo plan! 4-te machine mane boro step. Quote niye niyechen ki?", time: "17:06" },
+          { from: "user", type: "text", text: "Around ₹1 lakh total. Ekjon 2 years er jonno ₹5,100 EMI bolche, arekjon 1 year er jonno ₹9,200. Konta bhalo hobe?", time: "17:08" },
+          { from: "mitra", type: "text", text: "Simple bhabe dekhi. 2-year offer e monthly EMI halka, ₹5,100, kintu total dite hobe around ₹1.22 lakh.", time: "17:08" },
+          { from: "mitra", type: "text", text: "1-year offer e total porbe around ₹1.10 lakh, mane roughly ₹12,000 kom. Kintu proti mashe ₹9,200 account theke jabe.", time: "17:09" },
+          { from: "mitra", type: "text", text: "Rent, staff salary ar apnar current ₹9,500 EMI er por mashe around ₹42,000 bache. Duto-i fit hobe, tai apni comfortable EMI chan na ₹12,000 save korte chan, sheta apnar choice.", time: "17:09" },
+          { from: "user", type: "text", text: "এত সুন্দর করে বোঝানোর জন্য ধন্যবাদ! ১ বছরে ₹12,000 বাঁচানোই ভালো হবে", time: "17:11" },
+          { from: "mitra", type: "text", text: "একদম ঠিক সিদ্ধান্ত! সাইন করার আগে প্রসেসিং ফি আছে কিনা একটু দেখে নেবেন। চাইলে FlexiLoans-এ আপনার ₹1.5 lakh প্রি-অ্যাপ্রুভড লিমিট আছে, তুলনা করার জন্য দেখতে পারেন, কোনো চাপ নেই।", time: "17:11", buttons: ["FlexiLoans অফার দেখবো", "এখন ঠিক আছে"] }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. STATE & DOM REFERENCES
+       ===================================================================== */
+    const state = {
+      mode: "live",              // "live" | "script"
+      scenarioIndex: 0,
+      // Scripted playback state
+      shownCount: 0,
+      isPlaying: false,
+      speed: 1,
+      playTimer: null,
+      typingTimer: null,
+      isTyping: false,
+      // Live AI state (Google AI Studio / Gemini)
+      liveHistory: [],           // [{ role: 'assistant'|'user', content: string, image?: { mimeType, data } }]
+      liveBusy: false,
+      activeRM: null,            // e.g. "Snehal, FlexiLoans RM" once handed off, until RM hands back to Mitra
+      // Stored Google AI Studio settings
+      apiKey: localStorage.getItem("mitra_api_key") || "",
+      model: localStorage.getItem("mitra_model") || "gemini-3.5-flash-lite",
+      hasServerKey: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      appShell: $("appShell"),
+      phoneScreen: $("phoneScreen"),
+      chatThemeBtn: $("chatThemeBtn"),
+      themeSunIcon: $("themeSunIcon"),
+      themeMoonIcon: $("themeMoonIcon"),
+      chatBody: $("chatBody"),
+      messagesContainer: $("messagesContainer"),
+      headerSubtitle: $("headerSubtitle"),
+      statusClock: $("statusClock"),
+      langPill: $("langPill"),
+      langPillText: $("langPillText"),
+      chatInput: $("chatInput"),
+      sendMicBtn: $("sendMicBtn"),
+      micIcon: $("micIcon"),
+      sendIcon: $("sendIcon"),
+      attachBtn: $("attachBtn"),
+      attachMenu: $("attachMenu"),
+      photoUploadInput: $("photoUploadInput"),
+      sourcesSheetBackdrop: $("sourcesSheetBackdrop"),
+      sourcesSheetList: $("sourcesSheetList"),
+      closeSourcesSheetBtn: $("closeSourcesSheetBtn"),
+      emojiBtn: $("emojiBtn"),
+      scenarioSection: $("scenarioSection"),
+      scenarioGrid: $("scenarioGrid"),
+      modeLiveBtn: $("modeLiveBtn"),
+      modeScriptBtn: $("modeScriptBtn"),
+      liveCard: $("liveCard"),
+      scriptControlsCard: $("scriptControlsCard"),
+      apiStatusDot: $("apiStatusDot"),
+      apiStatusText: $("apiStatusText"),
+      modelSelect: $("modelSelect"),
+      refreshModelsBtn: $("refreshModelsBtn"),
+      apiKeyRow: $("apiKeyRow"),
+      apiKeyInput: $("apiKeyInput"),
+      testKeyBtn: $("testKeyBtn"),
+      testResultBanner: $("testResultBanner"),
+      contextEditor: $("contextEditor"),
+      liveRestartBtn: $("liveRestartBtn"),
+      liveAiOpenerBtn: $("liveAiOpenerBtn"),
+      prevBtn: $("prevBtn"),
+      playPauseBtn: $("playPauseBtn"),
+      nextBtn: $("nextBtn"),
+      restartBtn: $("restartBtn"),
+      progressLabel: $("progressLabel"),
+      progressFill: $("progressFill"),
+      mPrevBtn: $("mPrevBtn"),
+      mPlayPauseBtn: $("mPlayPauseBtn"),
+      mNextBtn: $("mNextBtn"),
+      mRestartBtn: $("mRestartBtn"),
+      mProgressLabel: $("mProgressLabel"),
+      hidePanelBtn: $("hidePanelBtn"),
+      showPanelFab: $("showPanelFab"),
+      headerMenuBtn: $("headerMenuBtn"),
+      headerBackBtn: $("headerBackBtn"),
+      presenterPanel: $("presenterPanel"),
+      drawerBackdrop: $("drawerBackdrop"),
+      devSettings: $("devSettings")
+    };
+
+    /* =====================================================================
+       4. HELPERS (Formatting, Time, Typing Delay, SVG)
+       ===================================================================== */
+    function currentTimeStr() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
+    function formatChatTextHtml(text) {
+      const escaped = escapeHtml(text);
+      // Auto-link Indian emergency/helpline numbers & phone numbers (ignoring ₹ amounts, comma-grouped numbers, decimals, or ordinals)
+      return escaped.replace(
+        /(?<![₹\d,.])(\+91[\s-]?\d{5}[\s-]?\d{5}|1800[\s-]?\d{3}[\s-]?\d{4}|14416|1091|112|108|102|101|100)(?![\d,.]|st|nd|rd|th)/g,
+        (match) => `<a class="wa-phone-link" href="tel:${match.replace(/[\s-]/g, "")}">${match}</a>`
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getTypingDurationMs(text) {
+      const len = (text || "").length;
+      const base = Math.min(1500, Math.max(600, 500 + len * 9));
+      return Math.round(base / (state.mode === "script" ? state.speed : 1));
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        els.chatBody.scrollTop = els.chatBody.scrollHeight;
+      });
+    }
+
+    function setTyping(active, label = "typing…") {
+      state.isTyping = active;
+      const idleLabel = state.mode === "live" && state.activeRM
+        ? `${state.activeRM.split(",")[0]} (RM) in chat`
+        : "online";
+      els.headerSubtitle.textContent = active ? label : idleLabel;
+      els.headerSubtitle.classList.toggle("is-typing", active);
+
+      const existing = els.messagesContainer.querySelector(".typing-row");
+      if (active && !existing) {
+        const row = document.createElement("div");
+        row.className = "typing-row";
+        row.innerHTML = `<div class="typing-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+        els.messagesContainer.appendChild(row);
+        scrollToBottom();
+      } else if (!active && existing) {
+        existing.remove();
+      }
+    }
+
+    function clearTimers() {
+      clearTimeout(state.playTimer);
+      clearTimeout(state.typingTimer);
+      state.playTimer = null;
+      state.typingTimer = null;
+      setTyping(false);
+    }
+
+    /* =====================================================================
+       5. MESSAGE RENDERING (All 7 WhatsApp-style types)
+       ===================================================================== */
+    let lastRenderedSender = null;
+
+    function renderMessageNode(msg) {
+      if (msg.type === "divider") {
+        lastRenderedSender = null;
+        const div = document.createElement("div");
+        div.className = "msg-divider";
+        div.textContent = msg.text;
+        return div;
+      }
+
+      const isUser = msg.from === "user";
+      const senderKey = msg.from === "rm" ? `rm:${msg.name || "RM"}` : msg.from;
+      const isNewSender = senderKey !== lastRenderedSender;
+      lastRenderedSender = senderKey;
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${isUser ? "outgoing" : "incoming"}${isNewSender ? " new-sender" : ""}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      // Template label (WhatsApp 24-hour outbound initiator)
+      if (msg.type === "template") {
+        const tag = document.createElement("div");
+        tag.className = "template-tag";
+        tag.textContent = "Template";
+        bubble.appendChild(tag);
+      }
+
+      // RM sender name on first line
+      if (msg.from === "rm" && msg.name) {
+        const rmName = document.createElement("span");
+        rmName.className = "rm-sender-name";
+        rmName.textContent = msg.name;
+        bubble.appendChild(rmName);
+      }
+
+      // Type-specific content
+      if (msg.type === "voice") {
+        bubble.classList.add("voice-bubble");
+        const heights = [6, 12, 18, 10, 21, 15, 8, 19, 14, 22, 11, 16, 9, 18, 13, 20, 10, 14, 8, 12];
+        const barsHtml = heights.map((h) => `<span class="voice-bar" style="height:${h}px"></span>`).join("");
+
+        const voiceWrap = document.createElement("div");
+        voiceWrap.innerHTML = `
+          <div class="voice-row">
+            <button class="voice-play-btn" type="button" aria-label="Play voice note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div class="voice-wave-wrap">
+              <div class="voice-bars">${barsHtml}</div>
+              <div class="voice-sub">
+                <span>${escapeHtml(msg.duration || "0:10")}</span>
+                <span class="voice-hint">Tap for transcript</span>
+              </div>
+            </div>
+          </div>
+          <div class="voice-transcript">
+            <span class="voice-transcript-label">English transcript</span>
+            ${escapeHtml(msg.transcript || "")}
+          </div>
+        `;
+        bubble.appendChild(voiceWrap);
+
+        // Tap bubble to toggle transcript; play button animates waveform
+        let playingVoice = false;
+        let voiceInterval = null;
+        const playBtn = voiceWrap.querySelector(".voice-play-btn");
+        const bars = voiceWrap.querySelectorAll(".voice-bar");
+        const hintEl = voiceWrap.querySelector(".voice-hint");
+
+        bubble.addEventListener("click", (e) => {
+          bubble.classList.toggle("transcript-open");
+          hintEl.textContent = bubble.classList.contains("transcript-open") ? "Hide transcript" : "Tap for transcript";
+          scrollToBottom();
+        });
+
+        playBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!bubble.classList.contains("transcript-open")) {
+            bubble.classList.add("transcript-open");
+            hintEl.textContent = "Hide transcript";
+          }
+          if (playingVoice) {
+            clearInterval(voiceInterval);
+            playingVoice = false;
+            playBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+            return;
+          }
+          playingVoice = true;
+          playBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>`;
+          let idx = 0;
+          bars.forEach((b) => b.classList.remove("played"));
+          voiceInterval = setInterval(() => {
+            if (idx < bars.length) {
+              bars[idx].classList.add("played");
+              idx++;
+            } else {
+              clearInterval(voiceInterval);
+              playingVoice = false;
+              playBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+            }
+          }, 140);
+        });
+      } else if (msg.type === "photo") {
+        const photoDiv = document.createElement("div");
+        if (msg.imageUrl) {
+          photoDiv.innerHTML = `
+            <div class="photo-card">
+              <img src="${msg.imageUrl}" alt="Uploaded photo" style="width:100%;max-height:200px;object-fit:cover;display:block;" />
+            </div>
+            ${msg.caption ? `<div class="photo-caption">${escapeHtml(msg.caption)}</div>` : ""}
+          `;
+        } else {
+          photoDiv.innerHTML = `
+            <div class="photo-card">
+              <div class="photo-preview">
+                <div class="photo-doc-sheet">
+                  <div class="photo-doc-line head"></div>
+                  <div class="photo-doc-line"></div>
+                  <div class="photo-doc-line"></div>
+                  <div class="photo-doc-line short"></div>
+                  <div class="photo-doc-line"></div>
+                  <div class="photo-doc-line short"></div>
+                </div>
+                <span class="photo-badge">📷 Photo attached</span>
+              </div>
+            </div>
+            ${msg.caption ? `<div class="photo-caption">${escapeHtml(msg.caption)}</div>` : ""}
+          `;
+        }
+        bubble.appendChild(photoDiv);
+      } else {
+        // Standard text / template / RM text
+        if (msg.text) {
+          const textEl = document.createElement("div");
+          textEl.className = "bubble-text";
+          textEl.innerHTML = formatChatTextHtml(msg.text);
+          bubble.appendChild(textEl);
+        }
+      }
+
+      // WhatsApp-native grey footer line when public sources were verified
+      if (Array.isArray(msg.sources) && msg.sources.length > 0) {
+        const footerNote = document.createElement("div");
+        footerNote.className = "wa-footer-note";
+        footerNote.textContent = `✓ Verified from ${msg.sources.length} public ${msg.sources.length === 1 ? "source" : "sources"}`;
+        bubble.appendChild(footerNote);
+      }
+
+      // Timestamp & blue ticks
+      const meta = document.createElement("div");
+      meta.className = "bubble-meta";
+      const timeStr = msg.time || currentTimeStr();
+      meta.innerHTML = `<span>${escapeHtml(timeStr)}</span>` + (isUser
+        ? `<svg class="ticks-svg" viewBox="0 0 18 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3L11 2"/><path d="M6.5 6l3 3L16 2"/></svg>`
+        : "");
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+
+      // Standalone forwardable bubble for drafted messages (WhatsApp-native pattern)
+      if (msg.draft) {
+        const fwdWrap = document.createElement("div");
+        fwdWrap.className = "forward-bubble-wrap";
+
+        const draftBubble = document.createElement("div");
+        draftBubble.className = "bubble";
+        draftBubble.style.borderTopLeftRadius = "10px";
+        draftBubble.innerHTML = `
+          <div class="bubble-text">${formatChatTextHtml(msg.draft)}</div>
+          <div class="bubble-meta"><span>${escapeHtml(timeStr)}</span></div>
+        `;
+
+        const fwdBtn = document.createElement("button");
+        fwdBtn.type = "button";
+        fwdBtn.className = "wa-forward-btn";
+        fwdBtn.title = "Forward / copy draft";
+        fwdBtn.setAttribute("aria-label", "Forward draft message");
+        const waForwardSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8V4l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/><path d="M18 4l7 7-7 7v-2.8L22.2 11 18 6.8V4z" opacity="0.9"/></svg>`;
+        fwdBtn.innerHTML = waForwardSvg;
+        fwdBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(msg.draft).catch(() => {});
+          fwdBtn.classList.add("copied");
+          fwdBtn.title = "Copied to forward ✓";
+          fwdBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+          setTimeout(() => {
+            fwdBtn.classList.remove("copied");
+            fwdBtn.title = "Forward / copy draft";
+            fwdBtn.innerHTML = waForwardSvg;
+          }, 1500);
+        });
+
+        fwdWrap.appendChild(draftBubble);
+        fwdWrap.appendChild(fwdBtn);
+        row.appendChild(fwdWrap);
+      }
+
+      // WhatsApp-native Interactive List Button ("Choose language") for fresh onboarding
+      if (Array.isArray(msg.languageList) && msg.languageList.length > 0) {
+        const langBtn = document.createElement("button");
+        langBtn.type = "button";
+        langBtn.className = "wa-list-btn";
+        langBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+          <span>Choose language</span>
+        `;
+        langBtn.addEventListener("click", () => openLanguageSheet(msg.languageList, langBtn));
+        bubble.appendChild(langBtn);
+      }
+
+      // WhatsApp-native Interactive List Button ("View sources") attached inside the bubble
+      if (Array.isArray(msg.sources) && msg.sources.length > 0) {
+        const listBtn = document.createElement("button");
+        listBtn.type = "button";
+        listBtn.className = "wa-list-btn";
+        listBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+          <span>View sources</span>
+        `;
+        listBtn.addEventListener("click", () => openSourcesSheet(msg.sources));
+        bubble.appendChild(listBtn);
+      }
+
+      // Quick-reply buttons (max 3 per WhatsApp rules) attached inside the bubble
+      if (Array.isArray(msg.buttons) && msg.buttons.length > 0) {
+        const qrWrap = document.createElement("div");
+        qrWrap.className = "quick-replies";
+        msg.buttons.slice(0, 3).forEach((label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-reply-btn";
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>${escapeHtml(label)}</span>`;
+          btn.addEventListener("click", () => {
+            qrWrap.querySelectorAll("button").forEach((b) => (b.disabled = true));
+            if (state.mode === "live") {
+              handleLiveUserSend(label);
+            } else {
+              stepNextScriptMessage();
+            }
+          });
+          qrWrap.appendChild(btn);
+        });
+        bubble.appendChild(qrWrap);
+      }
+
+      if (msg.time && /^\d{1,2}:\d{2}$/.test(msg.time)) {
+        els.statusClock.textContent = msg.time;
+      }
+
+      return row;
+    }
+
+    function openSourcesSheet(sources) {
+      els.sourcesSheetBackdrop.querySelector(".sheet-title").textContent = "Verified public sources";
+      els.sourcesSheetBackdrop.querySelector(".sheet-sub").textContent = "Mitra 3-step credibility check";
+      els.sourcesSheetList.innerHTML = sources
+        .map((s) => `
+          <a class="sheet-source-row" href="${escapeHtml(s.uri)}" target="_blank" rel="noopener">
+            <div class="sheet-source-top">
+              <span class="sheet-tier">${escapeHtml(s.tier || "Public Source")}</span>
+              <span class="sheet-domain">${escapeHtml(s.domain || "")} ↗</span>
+            </div>
+            <div class="sheet-source-title">${escapeHtml(s.title || s.uri)}</div>
+          </a>
+        `)
+        .join("");
+      els.sourcesSheetBackdrop.classList.add("open");
+    }
+
+    function openLanguageSheet(languages, triggerBtn) {
+      els.sourcesSheetBackdrop.querySelector(".sheet-title").textContent = "Choose your language";
+      els.sourcesSheetBackdrop.querySelector(".sheet-sub").textContent = "Or just type in any Indian language";
+      els.sourcesSheetList.innerHTML = "";
+      languages.forEach((lang) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "sheet-source-row";
+        row.style.width = "100%";
+        row.style.textAlign = "left";
+        row.style.cursor = "pointer";
+        row.style.fontFamily = "var(--font-phone)";
+        row.innerHTML = `
+          <div class="sheet-source-top">
+            <span class="sheet-source-title">${escapeHtml(lang.native)}</span>
+            <span class="sheet-domain">${escapeHtml(lang.en)}</span>
+          </div>
+        `;
+        row.addEventListener("click", () => {
+          closeSourcesSheet();
+          if (triggerBtn) triggerBtn.disabled = true;
+          handleLiveUserSend(lang.sendText, {
+            displayMsg: { from: "user", type: "text", text: lang.label, time: currentTimeStr() }
+          });
+        });
+        els.sourcesSheetList.appendChild(row);
+      });
+      els.sourcesSheetBackdrop.classList.add("open");
+    }
+
+    function closeSourcesSheet() {
+      els.sourcesSheetBackdrop.classList.remove("open");
+    }
+
+    els.closeSourcesSheetBtn.addEventListener("click", closeSourcesSheet);
+    els.sourcesSheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.sourcesSheetBackdrop) closeSourcesSheet();
+    });
+
+    function appendMessage(msg) {
+      const node = renderMessageNode(msg);
+      els.messagesContainer.appendChild(node);
+      scrollToBottom();
+    }
+
+    /* =====================================================================
+       6. SCRIPTED DEMO MODE ENGINE
+       ===================================================================== */
+    function getCurrentScenario() {
+      return SCENARIOS[state.scenarioIndex];
+    }
+
+    function updateScriptUI() {
+      const sc = getCurrentScenario();
+      const total = sc.messages.length;
+      const playText = state.isPlaying ? "⏸ Pause" : "▶ Play";
+      const prevDisabled = state.shownCount === 0;
+      const nextDisabled = state.shownCount >= total || state.isTyping;
+
+      els.progressLabel.textContent = `${state.shownCount} / ${total}`;
+      if (els.progressFill) {
+        els.progressFill.style.width = `${total ? Math.round((state.shownCount / total) * 100) : 0}%`;
+      }
+      els.prevBtn.disabled = prevDisabled;
+      els.nextBtn.disabled = nextDisabled;
+      els.playPauseBtn.textContent = playText;
+
+      // Sync on-phone mobile demo bar
+      if (els.mProgressLabel) els.mProgressLabel.textContent = `${state.shownCount}/${total}`;
+      if (els.mPrevBtn) els.mPrevBtn.disabled = prevDisabled;
+      if (els.mNextBtn) els.mNextBtn.disabled = nextDisabled;
+      if (els.mPlayPauseBtn) els.mPlayPauseBtn.textContent = playText;
+    }
+
+    function renderScriptUpTo(count) {
+      clearTimers();
+      state.isPlaying = false;
+      state.shownCount = Math.max(0, Math.min(count, getCurrentScenario().messages.length));
+      els.messagesContainer.innerHTML = "";
+      lastRenderedSender = null;
+
+      const sc = getCurrentScenario();
+      if (state.shownCount === 0) {
+        els.messagesContainer.innerHTML = `
+          <div class="empty-chat-hint">
+            <strong>${escapeHtml(sc.business)} · ${escapeHtml(sc.user)}</strong>
+            Press <b>Next (→)</b> or <b>Play (P)</b> to start the conversation.
+          </div>
+        `;
+      } else {
+        for (let i = 0; i < state.shownCount; i++) {
+          appendMessage(sc.messages[i]);
+        }
+      }
+      updateScriptUI();
+    }
+
+    function stepNextScriptMessage(onDone) {
+      const sc = getCurrentScenario();
+      if (state.shownCount >= sc.messages.length || state.isTyping) {
+        state.isPlaying = false;
+        updateScriptUI();
+        return;
+      }
+
+      const emptyHint = els.messagesContainer.querySelector(".empty-chat-hint");
+      if (emptyHint) emptyHint.remove();
+
+      const msg = sc.messages[state.shownCount];
+      const needsTyping = msg.from === "mitra" || msg.from === "rm";
+
+      if (needsTyping) {
+        const delay = getTypingDurationMs(msg.text || msg.transcript || msg.draft || "");
+        setTyping(true, msg.from === "rm" ? `${(msg.name || "RM").split(",")[0]} is typing…` : "typing…");
+        updateScriptUI();
+        state.typingTimer = setTimeout(() => {
+          setTyping(false);
+          appendMessage(msg);
+          state.shownCount++;
+          updateScriptUI();
+          if (onDone) onDone();
+        }, delay);
+      } else {
+        appendMessage(msg);
+        state.shownCount++;
+        updateScriptUI();
+        if (onDone) onDone();
+      }
+    }
+
+    function scheduleAutoPlayNext() {
+      if (!state.isPlaying) return;
+      const sc = getCurrentScenario();
+      if (state.shownCount >= sc.messages.length) {
+        state.isPlaying = false;
+        updateScriptUI();
+        return;
+      }
+      const prevMsg = sc.messages[state.shownCount - 1];
+      const readPause = prevMsg
+        ? Math.min(1800, Math.max(650, ((prevMsg.text || prevMsg.transcript || "").length * 14))) / state.speed
+        : 350;
+
+      state.playTimer = setTimeout(() => {
+        if (!state.isPlaying) return;
+        stepNextScriptMessage(() => {
+          if (state.isPlaying) scheduleAutoPlayNext();
+        });
+      }, readPause);
+    }
+
+    function togglePlayPause() {
+      if (state.mode !== "script") return;
+      const sc = getCurrentScenario();
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        clearTimers();
+        updateScriptUI();
+      } else {
+        if (state.shownCount >= sc.messages.length) {
+          renderScriptUpTo(0);
+        }
+        state.isPlaying = true;
+        updateScriptUI();
+        stepNextScriptMessage(() => {
+          if (state.isPlaying) scheduleAutoPlayNext();
+        });
+      }
+    }
+
+    /* =====================================================================
+       7. LIVE AI MODE ENGINE (Mitra initiates, AI replies in multi-bubbles)
+       ===================================================================== */
+    function buildFullSystemPrompt() {
+      const fallbackCtx = state.mode === "live" ? FRESH_ONBOARDING_CONTEXT : getCurrentScenario().context;
+      const ctx = els.contextEditor.value.trim() || fallbackCtx;
+      return MITRA_SYSTEM_PROMPT.replace("{{USER_CONTEXT}}", ctx);
+    }
+
+    async function checkServerConfig() {
+      if (location.protocol === "file:") return false;
+      try {
+        const res = await fetch("/api/config");
+        if (!res.ok) return false;
+        const cfg = await res.json();
+        state.hasServerKey = Boolean(cfg.hasServerKey);
+        if (state.hasServerKey) {
+          if (els.apiKeyRow) els.apiKeyRow.style.display = "none";
+        } else {
+          if (els.apiKeyRow) els.apiKeyRow.style.display = "flex";
+          els.apiKeyInput.placeholder = "Paste Google AI Studio API key (AIza...)";
+          if (!state.apiKey.trim()) els.devSettings.open = true;
+        }
+        updateApiStatusUI();
+        return state.hasServerKey;
+      } catch {
+        return false;
+      }
+    }
+
+    function hasActiveKey() {
+      return Boolean(state.apiKey.trim() || state.hasServerKey);
+    }
+
+    function updateApiStatusUI(customMsg = null, ok = null) {
+      const ready = hasActiveKey();
+      const isReady = ok !== null ? ok : ready;
+      els.apiStatusDot.classList.toggle("ready", isReady);
+      if (customMsg) {
+        els.apiStatusText.textContent = customMsg;
+      } else if (state.apiKey.trim()) {
+        els.apiStatusText.textContent = `Ready · ${state.model}`;
+      } else if (state.hasServerKey) {
+        els.apiStatusText.textContent = `Ready (.env) · ${state.model}`;
+      } else {
+        els.apiStatusText.textContent = "Enter Google AI Studio key";
+      }
+    }
+
+    function initLiveConversation({ generateOpenerWithAI = false } = {}) {
+      clearTimers();
+      state.liveBusy = false;
+      state.activeRM = null;
+      state.liveHistory = [];
+      els.headerSubtitle.textContent = "online";
+      els.messagesContainer.innerHTML = "";
+      lastRenderedSender = null;
+      els.contextEditor.value = FRESH_ONBOARDING_CONTEXT;
+
+      if (generateOpenerWithAI) {
+        triggerAiProactiveOpener();
+      } else {
+        // Fresh onboarding: Mitra initiates with a warm WhatsApp template asking their preferred language
+        const opener1 = {
+          from: "mitra",
+          type: "template",
+          text: "Namaste! I'm Mitra, your business companion from FlexiLoans.",
+          time: currentTimeStr()
+        };
+        const opener2 = {
+          from: "mitra",
+          type: "text",
+          text: "Which language are you most comfortable chatting in? Pick from the list below, or just type in your language.",
+          languageList: [
+            { native: "English", en: "English", label: "English", sendText: "English" },
+            { native: "हिन्दी", en: "Hindi", label: "हिन्दी", sendText: "हिन्दी में बात करें" },
+            { native: "Hinglish", en: "Hindi + English", label: "Hinglish", sendText: "Hinglish mein baat karte hain" },
+            { native: "தமிழ்", en: "Tamil", label: "தமிழ்", sendText: "தமிழில் பேசலாம்" },
+            { native: "తెలుగు", en: "Telugu", label: "తెలుగు", sendText: "తెలుగులో మాట్లాడుకుందాం" },
+            { native: "मराठी", en: "Marathi", label: "मराठी", sendText: "मराठीत बोलूया" },
+            { native: "ગુજરાતી", en: "Gujarati", label: "ગુજરાતી", sendText: "ગુજરાતીમાં વાત કરીએ" },
+            { native: "ਪੰਜਾਬੀ", en: "Punjabi", label: "ਪੰਜਾਬੀ", sendText: "ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰੀਏ" },
+            { native: "ಕನ್ನಡ", en: "Kannada", label: "ಕನ್ನಡ", sendText: "ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡೋಣ" },
+            { native: "বাংলা", en: "Bengali", label: "বাংলা", sendText: "বাংলায় কথা বলি" }
+          ],
+          time: currentTimeStr()
+        };
+        setTyping(true, "typing…");
+        state.typingTimer = setTimeout(() => {
+          setTyping(false);
+          appendMessage(opener1);
+          setTyping(true, "typing…");
+          state.typingTimer = setTimeout(() => {
+            setTyping(false);
+            appendMessage(opener2);
+            state.liveHistory.push({ role: "assistant", content: `${opener1.text}\n\n${opener2.text}` });
+          }, 700);
+        }, 500);
+      }
+    }
+
+    async function triggerAiProactiveOpener() {
+      if (state.liveBusy) return;
+      if (!hasActiveKey()) await checkServerConfig();
+      if (!hasActiveKey()) {
+        appendMessage({
+          from: "mitra",
+          type: "text",
+          text: "Paste your Google AI Studio API key in .env (or in the panel on the right) to generate a live AI opener.",
+          time: currentTimeStr()
+        });
+        return;
+      }
+
+      state.liveBusy = true;
+      setTyping(true, state.activeRM ? `${state.activeRM.split(",")[0]} is typing…` : "typing…");
+      try {
+        const promptForOpener =
+          "Start a new WhatsApp conversation with this user as Mitra. Because it is outside the 24-hour window, send ONLY ONE short approved template message (1–2 sentences max): a warm regional greeting, clearly state that you spotted something specific they should look at (based on their User context), and end with an easy question inviting them to reply (like 'Want to take a quick look?'). Do not dump all the numbers yet—wait for them to reply.";
+        const { text: replyText } = await callLLM([{ role: "user", content: promptForOpener }], { enableSearch: false });
+        setTyping(false);
+        const clean = replyText.trim().split(/\n\s*\n/)[0];
+        appendMessage({ from: "mitra", type: "template", text: clean, time: currentTimeStr() });
+        state.liveHistory.push({ role: "assistant", content: clean });
+      } catch (err) {
+        setTyping(false);
+        appendMessage({
+          from: "mitra",
+          type: "text",
+          text: `Could not reach AI model: ${err.message}`,
+          time: currentTimeStr()
+        });
+      } finally {
+        state.liveBusy = false;
+      }
+    }
+
+    function parseBubbleParts(rawText) {
+      // Split on blank lines into separate WhatsApp bubbles (one idea per message)
+      // Clean up lightweight-model formatting slips (em-dashes, stray **bold**, bullet prefixes)
+      const paragraphs = rawText
+        .replace(/\r\n/g, "\n")
+        .replace(/\s+—\s+/g, ", ")
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/^[\-*•]\s+/gm, "")
+        .split(/\n\s*\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      return paragraphs.map((p) => {
+        // Explicit handback from RM to Mitra: [MITRA] ...
+        const mitraMatch = p.match(/^\[MITRA\]\s*([\s\S]*)$/i);
+        if (mitraMatch) {
+          state.activeRM = null;
+          p = mitraMatch[1].trim();
+        }
+
+        // Detect RM handoff prefix: [RM: Priya, FlexiLoans RM] ...
+        const rmMatch = p.match(/^\[RM:\s*([^\]]+)\]\s*([\s\S]*)$/i);
+        if (rmMatch) {
+          state.activeRM = rmMatch[1].trim();
+          return { from: "rm", name: state.activeRM, type: "text", text: rmMatch[2].trim() };
+        }
+
+        // If an RM is currently active in the chat, keep rendering as that RM until [MITRA] hands back
+        if (state.activeRM) {
+          return { from: "rm", name: state.activeRM, type: "text", text: p };
+        }
+
+        // Detect drafted message wrapped in quotes after "Here you go:" or similar
+        const draftMatch = p.match(/^([\s\S]{0,120}?:\s*)[“"]([\s\S]{25,})[”"]\.?$/);
+        if (draftMatch) {
+          return {
+            from: "mitra",
+            type: "text",
+            text: draftMatch[1].trim(),
+            draft: draftMatch[2].trim()
+          };
+        }
+
+        return { from: "mitra", type: "text", text: p };
+      });
+    }
+
+    async function handleLiveUserSend(text, { displayMsg = null, image = null } = {}) {
+      if (state.liveBusy) return;
+      const trimmed = (text || "").trim();
+      if (!trimmed && !image) return;
+
+      // Render user bubble
+      appendMessage(
+        displayMsg || {
+          from: "user",
+          type: "text",
+          text: trimmed,
+          time: currentTimeStr()
+        }
+      );
+
+      state.liveHistory.push({ role: "user", content: trimmed || "Please look at this photo and explain it.", image });
+
+      if (!hasActiveKey()) await checkServerConfig();
+      if (!hasActiveKey()) {
+        appendMessage({
+          from: "mitra",
+          type: "text",
+          text: "Paste your Google AI Studio API key in .env (or in the panel on the right), or switch to Scripted Demo mode.",
+          time: currentTimeStr()
+        });
+        return;
+      }
+
+      state.liveBusy = true;
+      setTyping(true, state.activeRM ? `${state.activeRM.split(",")[0]} is typing…` : "typing…");
+
+      try {
+        const { text: replyText, sources } = await callLLM(state.liveHistory, { enableSearch: true });
+        state.liveHistory.push({ role: "assistant", content: replyText });
+
+        const bubbles = parseBubbleParts(replyText);
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          if (i > 0) {
+            setTyping(true, b.from === "rm" ? `${b.name.split(",")[0]} is typing…` : "typing…");
+            await new Promise((r) => setTimeout(r, getTypingDurationMs(b.text || b.draft || "")));
+          }
+          setTyping(false);
+          const isLast = i === bubbles.length - 1;
+          appendMessage({ ...b, sources: isLast && sources.length ? sources : undefined, time: currentTimeStr() });
+        }
+      } catch (err) {
+        setTyping(false);
+        appendMessage({
+          from: "mitra",
+          type: "text",
+          text: `Couldn't get a reply (${err.message}). Check your Google AI Studio key or try switching model in the panel.`,
+          time: currentTimeStr()
+        });
+      } finally {
+        state.liveBusy = false;
+      }
+    }
+
+    function needsPublicDataSearch(text) {
+      return /\b(price|prices|rate|rates|bhav|daam|kimat|cost|paishe|paise|kharch|freight|transport|tempo|truck|bhaada|diesel|petrol|fuel|mandi|wholesale|scheme|yojana|subsidy|pmfme|mudra|udyam|deadline|due date|gst|hing|hiing|asafoetida|cotton|yarn|fabric|masala|spice)\b/i.test(text || "");
+    }
+
+    async function fetchVerifiedPublicData(userText) {
+      if (location.protocol === "file:" || !needsPublicDataSearch(userText)) return [];
+      try {
+        const res = await fetchWithTimeout("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: userText.slice(0, 160) })
+        }, 7000);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.results) ? data.results : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function callLLM(messages, { enableSearch = true } = {}) {
+      let systemPrompt = buildFullSystemPrompt();
+      const primaryModel = state.model.trim() || "gemini-3.5-flash-lite";
+      const fallbackOrder = [primaryModel, "gemini-3.5-flash-lite"]
+        .filter((m, idx, arr) => arr.indexOf(m) === idx);
+      const key = encodeURIComponent(state.apiKey.trim());
+
+      // Step 1-3 Public Data Verification: fetch live credible Indian sources via local server
+      const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
+      const verifiedSources = enableSearch && lastUserMsg ? await fetchVerifiedPublicData(lastUserMsg.content) : [];
+      if (verifiedSources.length > 0) {
+        const block = verifiedSources
+          .map((s, idx) => `${idx + 1}. [${s.tier} · ${s.domain}] ${s.title}\n   Snippet: ${s.snippet}`)
+          .join("\n");
+        systemPrompt += `\n\n## Live Verified Public Data (retrieved right now — apply Mitra's 3-step verification)\n${block}\nUse these verified snippets to give realistic rounded ranges in plain words, mention where they come from (e.g. trade/mandi listings), and ask for any business-specific details you still need.`;
+      }
+
+      // Gemini requires contents to start with 'user' and alternate roles.
+      // Because Mitra initiates WhatsApp conversations, prepend a session cue if the first turn is 'model'.
+      const contents = [];
+      for (const m of messages) {
+        const role = m.role === "assistant" ? "model" : "user";
+        if (contents.length === 0 && role === "model") {
+          contents.push({
+            role: "user",
+            parts: [{ text: "[WhatsApp 24-hour window trigger: Mitra sent the following outbound template message to start the chat.]" }]
+          });
+        }
+        const parts = [];
+        if (m.content) parts.push({ text: m.content });
+        if (m.image && m.image.data) {
+          parts.push({ inlineData: { mimeType: m.image.mimeType, data: m.image.data } });
+        }
+        const prev = contents[contents.length - 1];
+        if (prev && prev.role === role) {
+          prev.parts.push(...parts);
+        } else {
+          contents.push({ role, parts });
+        }
+      }
+
+      // Attach a per-turn language directive to the final user message so Flash-Lite
+      // breaks previous-turn language inertia and switches immediately.
+      const lastTurn = contents[contents.length - 1];
+      if (lastTurn && lastTurn.role === "user") {
+        if (state.activeRM) {
+          lastTurn.parts.push({
+            text: `\n[RM Handoff Active: You are currently speaking as the human relationship manager (${state.activeRM}), NOT Mitra. Stay in character as ${state.activeRM} for this reply and do NOT switch back to Mitra until the RM topic is finished or the user asks for Mitra. When ${state.activeRM} explicitly signs off and hands the chat back to Mitra, start Mitra's paragraph with [MITRA].]`
+          });
+        }
+        if (messages.length > 1) {
+          lastTurn.parts.push({
+            text: `\n[Reminder: Do NOT start with a greeting (Namaste/Namaskar/Vanakkam/Sat Sri Akal). Keep it to 2-3 short plain-text bubbles, no bold or lists, and only quote numbers present in User Context or Verified Public Data.]`
+          });
+        }
+        lastTurn.parts.push({
+          text: "\n[Instruction: Reply ONLY in the exact language and script of the user's message immediately above. If it is in English, reply in English even if earlier messages were in Hindi/Tamil/etc. If it is in an Indian language or romanized mix (Hinglish/Tanglish/Marathi/etc.), reply in that exact language and script. If it is a non-Indian foreign language like Latin/French, politely reply in English.]"
+        });
+      }
+
+      const bodyObj = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: {
+          temperature: 0.55,
+          maxOutputTokens: 550
+        }
+      };
+
+      const useProxy = !state.apiKey.trim() && state.hasServerKey;
+      let lastErr = null;
+      for (let i = 0; i < fallbackOrder.length; i++) {
+        const candidate = fallbackOrder[i];
+        const res = useProxy
+          ? await fetchWithTimeout("/api/generate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ model: candidate, body: bodyObj })
+            }, 25000)
+          : await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent?key=${key}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(bodyObj)
+              },
+              25000
+            );
+
+        const data = await res.json();
+        if (res.ok) {
+          const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
+          if (text) return { text, sources: verifiedSources };
+          lastErr = new Error("Empty response from Gemini");
+          continue;
+        }
+
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        lastErr = new Error(msg);
+        const retryable = res.status === 503 || res.status === 429 || res.status === 404 || /high demand|overloaded|no longer available/i.test(msg);
+        if (!retryable) throw lastErr;
+      }
+      throw lastErr || new Error("Gemini request failed");
+    }
+
+    /* =====================================================================
+       8. SCENARIO & MODE SWITCHING
+       ===================================================================== */
+    function langPair(lang) {
+      const map = {
+        "Tanglish ↔ EN": { native: "தமிழ்", en: "Tamil" },
+        "Punjabi · ਗੁਰਮੁਖੀ": { native: "ਪੰਜਾਬੀ", en: "Punjabi" },
+        "Telugu · తెలుగు": { native: "తెలుగు", en: "Telugu" },
+        "Hindi · हिन्दी": { native: "हिन्दी", en: "Hindi" },
+        "Kanglish ↔ EN": { native: "ಕನ್ನಡ", en: "Kannada" },
+        "Marathi · मराठी": { native: "मराठी", en: "Marathi" },
+        "Gujarati · ગુજરાતી": { native: "ગુજરાતી", en: "Gujarati" },
+        "Benglish ↔ বাংলা": { native: "বাংলা", en: "Bengali" }
+      };
+      return map[lang] || { native: lang, en: "" };
+    }
+
+    function renderScenarioCards() {
+      els.scenarioGrid.innerHTML = "";
+      SCENARIOS.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `scenario-card${idx === state.scenarioIndex ? " active" : ""}`;
+        const lp = langPair(sc.language);
+        btn.innerHTML = `
+          <div class="sc-row">
+            <div class="sc-left">
+              <span class="sc-biz">${escapeHtml(sc.business)}</span>
+              <span class="sc-town">${escapeHtml(sc.place)}</span>
+            </div>
+            <div class="sc-lang-col">
+              <span class="sc-lang-native">${escapeHtml(lp.native)}</span>
+              ${lp.en ? `<span class="sc-lang-en">${escapeHtml(lp.en)}</span>` : ""}
+            </div>
+          </div>
+          <div class="sc-summary">${escapeHtml(sc.user)} · ${escapeHtml(sc.flow)}</div>
+        `;
+        btn.addEventListener("click", () => selectScenario(idx));
+        els.scenarioGrid.appendChild(btn);
+      });
+    }
+
+    function selectScenario(idx) {
+      state.scenarioIndex = idx;
+      const sc = getCurrentScenario();
+
+      // Update panel info
+      renderScenarioCards();
+      els.contextEditor.value = sc.context;
+
+      // Update language pill inside phone
+      updateLangPill();
+
+      if (state.mode === "live") {
+        initLiveConversation();
+      } else {
+        // In scripted mode, show the opening template message immediately (WhatsApp starts!)
+        renderScriptUpTo(1);
+      }
+      if (isMobileView()) closeMobileDrawer();
+    }
+
+    function updateLangPill() {
+      if (state.mode === "live") {
+        els.langPill.classList.remove("is-live");
+        els.langPillText.textContent = "New chat · Mitra onboarding";
+      } else {
+        const sc = getCurrentScenario();
+        const town = sc.place.split(",")[0];
+        els.langPill.classList.remove("is-live");
+        els.langPillText.textContent = `${sc.user} · ${sc.business}, ${town}`;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      clearTimers();
+      els.attachMenu.classList.remove("open");
+
+      const isLive = mode === "live";
+      els.appShell.classList.toggle("is-script-mode", !isLive);
+      els.modeLiveBtn.classList.toggle("active", isLive);
+      els.modeScriptBtn.classList.toggle("active", !isLive);
+      els.presenterPanel.classList.toggle("mode-script", !isLive);
+      els.liveCard.style.display = isLive ? "flex" : "none";
+      els.scriptControlsCard.style.display = isLive ? "none" : "flex";
+      if (els.scenarioSection) els.scenarioSection.style.display = isLive ? "none" : "block";
+
+      els.chatInput.disabled = !isLive;
+      els.chatInput.placeholder = isLive ? "Type as the user…" : "Switch to Live Chat to type";
+      updateLangPill();
+
+      if (isLive) {
+        initLiveConversation();
+      } else {
+        renderScriptUpTo(1);
+      }
+    }
+
+    function syncInputIcons() {
+      const hasText = els.chatInput.value.trim().length > 0;
+      els.micIcon.style.display = hasText ? "none" : "block";
+      els.sendIcon.style.display = hasText ? "block" : "none";
+    }
+
+    /* =====================================================================
+       9. EVENT LISTENERS & KEYBOARD SHORTCUTS
+       ===================================================================== */
+    els.modeLiveBtn.addEventListener("click", () => setMode("live"));
+    els.modeScriptBtn.addEventListener("click", () => setMode("script"));
+
+    // Scripted controls (Panel + On-Phone Mobile Bar)
+    els.nextBtn.addEventListener("click", () => stepNextScriptMessage());
+    els.prevBtn.addEventListener("click", () => renderScriptUpTo(state.shownCount - 1));
+    els.playPauseBtn.addEventListener("click", togglePlayPause);
+    els.restartBtn.addEventListener("click", () => renderScriptUpTo(0));
+    els.mNextBtn.addEventListener("click", () => stepNextScriptMessage());
+    els.mPrevBtn.addEventListener("click", () => renderScriptUpTo(state.shownCount - 1));
+    els.mPlayPauseBtn.addEventListener("click", togglePlayPause);
+    els.mRestartBtn.addEventListener("click", () => renderScriptUpTo(0));
+
+    document.querySelectorAll(".speed-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.speed = parseFloat(pill.dataset.speed);
+        document.querySelectorAll(".speed-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+      });
+    });
+
+    // Live AI controls (Google AI Studio)
+    if ([...els.modelSelect.options].some((o) => o.value === state.model)) {
+      els.modelSelect.value = state.model;
+    } else {
+      state.model = "gemini-3.5-flash-lite";
+      els.modelSelect.value = state.model;
+    }
+    els.apiKeyInput.value = state.apiKey;
+
+    els.modelSelect.addEventListener("change", () => {
+      state.model = els.modelSelect.value;
+      localStorage.setItem("mitra_model", state.model);
+      updateApiStatusUI();
+    });
+
+    els.apiKeyInput.addEventListener("input", () => {
+      state.apiKey = els.apiKeyInput.value;
+      localStorage.setItem("mitra_api_key", state.apiKey);
+      updateApiStatusUI();
+    });
+
+    function showTestBanner(msg, type) {
+      const b = els.testResultBanner;
+      b.style.display = "block";
+      b.textContent = msg;
+      if (type === "ok") {
+        b.style.background = "rgba(34, 197, 94, 0.14)";
+        b.style.border = "1px solid rgba(34, 197, 94, 0.35)";
+        b.style.color = "#86efac";
+      } else if (type === "err") {
+        b.style.background = "rgba(239, 68, 68, 0.14)";
+        b.style.border = "1px solid rgba(239, 68, 68, 0.35)";
+        b.style.color = "#fca5a5";
+      } else {
+        b.style.background = "rgba(255, 255, 255, 0.06)";
+        b.style.border = "1px solid rgba(255, 255, 255, 0.12)";
+        b.style.color = "#cbd5e1";
+      }
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: ctrl.signal });
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("Request timed out (15s). Check your internet connection or try Gemini 2.5 Flash-Lite.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchAvailableModels(key) {
+      const useProxy = !key && state.hasServerKey;
+      const url = useProxy
+        ? "/api/models"
+        : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=100`;
+      const res = await fetchWithTimeout(url, {}, 10000);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+
+      const models = (data.models || [])
+        .filter((m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent") &&
+          /^models\/gemini-/i.test(m.name) &&
+          !/embedding|imagen|veo|tts|audio|robotics|computer-use|image/i.test(m.name)
+        )
+        .map((m) => ({
+          id: m.name.replace(/^models\//, ""),
+          label: m.displayName ? `${m.displayName} (${m.name.replace(/^models\//, "")})` : m.name.replace(/^models\//, "")
+        }));
+
+      models.sort((a, b) => {
+        const score = (id) => {
+          let s = 0;
+          if (/flash/i.test(id) && !/lite/i.test(id)) s += 30;
+          else if (/flash-lite/i.test(id)) s += 20;
+          else if (/pro/i.test(id)) s += 15;
+          if (!/exp|preview|001|002/i.test(id)) s += 10;
+          const ver = id.match(/gemini-(\d+(?:\.\d+)?)/i);
+          if (ver) s += parseFloat(ver[1]) * 10;
+          return s;
+        };
+        return score(b.id) - score(a.id);
+      });
+
+      if (models.length > 0) {
+        const prev = state.model;
+        els.modelSelect.innerHTML = "";
+        models.forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.label;
+          els.modelSelect.appendChild(opt);
+        });
+        if (models.some((m) => m.id === prev)) {
+          els.modelSelect.value = prev;
+        } else {
+          state.model = models[0].id;
+          els.modelSelect.value = state.model;
+          localStorage.setItem("mitra_model", state.model);
+        }
+      }
+      return models;
+    }
+
+    els.refreshModelsBtn.addEventListener("click", async () => {
+      const key = els.apiKeyInput.value.trim();
+      state.apiKey = key;
+      if (key) localStorage.setItem("mitra_api_key", key);
+      if (!key) await checkServerConfig();
+      if (!hasActiveKey()) {
+        showTestBanner("Paste your Google AI Studio API key in .env or in the box below first.", "err");
+        return;
+      }
+      els.refreshModelsBtn.disabled = true;
+      els.refreshModelsBtn.textContent = "…";
+      showTestBanner("Fetching available models from Google AI Studio…", "info");
+      try {
+        const models = await fetchAvailableModels(key);
+        showTestBanner(`✓ Loaded ${models.length} models from your API key.`, "ok");
+        updateApiStatusUI();
+      } catch (err) {
+        showTestBanner(`✗ Could not fetch models: ${err.message}`, "err");
+      } finally {
+        els.refreshModelsBtn.disabled = false;
+        els.refreshModelsBtn.textContent = "↻ Models";
+      }
+    });
+
+    async function testGeminiModel(key, modelId) {
+      const bodyObj = {
+        contents: [{ role: "user", parts: [{ text: "Say OK" }] }],
+        generationConfig: { maxOutputTokens: 16 }
+      };
+      const useProxy = !key && state.hasServerKey;
+      const res = useProxy
+        ? await fetchWithTimeout("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: modelId, body: bodyObj })
+          }, 12000)
+        : await fetchWithTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(bodyObj)
+            },
+            12000
+          );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      return data;
+    }
+
+    els.testKeyBtn.addEventListener("click", async () => {
+      const key = els.apiKeyInput.value.trim();
+      state.apiKey = key;
+      if (key) localStorage.setItem("mitra_api_key", key);
+      if (!key) await checkServerConfig();
+
+      if (!hasActiveKey()) {
+        updateApiStatusUI("Paste an AI Studio key first", false);
+        showTestBanner("Paste your Google AI Studio API key in .env (or in the box above) first.", "err");
+        return;
+      }
+      els.testKeyBtn.disabled = true;
+      els.testKeyBtn.textContent = "Testing…";
+      let chosen = els.modelSelect.value || state.model || "gemini-2.5-flash";
+      updateApiStatusUI(`Testing ${chosen}…`, false);
+      showTestBanner(`Contacting Google AI Studio (${chosen})…`, "info");
+
+      try {
+        try {
+          await testGeminiModel(key, chosen);
+        } catch (firstErr) {
+          // If Google suggests a replacement model in the error message, auto-switch and retry once
+          const match = String(firstErr.message || "").match(/models\/(gemini-[a-z0-9.\-]+)/i);
+          const suggested = match && match[1] !== chosen ? match[1] : null;
+          if (!suggested) throw firstErr;
+
+          if (![...els.modelSelect.options].some((o) => o.value === suggested)) {
+            const opt = document.createElement("option");
+            opt.value = suggested;
+            opt.textContent = `${suggested} (Auto-selected)`;
+            els.modelSelect.prepend(opt);
+          }
+          chosen = suggested;
+          state.model = chosen;
+          els.modelSelect.value = chosen;
+          localStorage.setItem("mitra_model", chosen);
+          showTestBanner(`Switching to ${chosen} as recommended by Google…`, "info");
+          await testGeminiModel(key, chosen);
+        }
+
+        updateApiStatusUI(`Connected ✓ (${chosen})`, true);
+        showTestBanner(`✓ Connected to Google AI Studio (${chosen}). You can now chat live in the phone!`, "ok");
+        els.testKeyBtn.textContent = "✓ OK";
+        setTimeout(() => { els.testKeyBtn.textContent = "Test"; }, 2200);
+      } catch (err) {
+        updateApiStatusUI("Connection failed", false);
+        showTestBanner(`✗ ${err.message}`, "err");
+        els.testKeyBtn.textContent = "✗ Error";
+        setTimeout(() => { els.testKeyBtn.textContent = "Test"; }, 2200);
+      } finally {
+        els.testKeyBtn.disabled = false;
+      }
+    });
+
+    els.liveRestartBtn.addEventListener("click", () => initLiveConversation({ generateOpenerWithAI: false }));
+    els.liveAiOpenerBtn.addEventListener("click", () => initLiveConversation({ generateOpenerWithAI: true }));
+
+    // Chat input sending (Live Mode)
+    els.chatInput.addEventListener("input", syncInputIcons);
+    els.chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendFromInput();
+      }
+    });
+
+    function sendFromInput() {
+      if (state.mode !== "live") return;
+      const val = els.chatInput.value.trim();
+      if (!val) return;
+      els.chatInput.value = "";
+      syncInputIcons();
+      handleLiveUserSend(val);
+    }
+
+    els.sendMicBtn.addEventListener("click", () => {
+      if (state.mode !== "live") return;
+      if (els.chatInput.value.trim()) {
+        sendFromInput();
+      } else {
+        // Quick simulated voice note prompt
+        const note = prompt("Simulate a voice note (type what the user says):");
+        if (note && note.trim()) {
+          handleLiveUserSend(`[User sent a voice note]: "${note.trim()}"`, {
+            displayMsg: {
+              from: "user",
+              type: "voice",
+              duration: "0:08",
+              transcript: note.trim(),
+              time: currentTimeStr()
+            }
+          });
+        }
+      }
+    });
+
+    // Attach menu (Live Mode)
+    els.attachBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.mode !== "live") return;
+      els.attachMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => els.attachMenu.classList.remove("open"));
+
+    els.attachMenu.querySelectorAll(".attach-item").forEach((item) => {
+      item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        els.attachMenu.classList.remove("open");
+        const kind = item.dataset.attach;
+        if (kind === "upload-photo") {
+          els.photoUploadInput.value = "";
+          els.photoUploadInput.click();
+        } else if (kind === "gst-photo") {
+          handleLiveUserSend(
+            "[User sent a photo of a GST office letter: Form GST ASMT-10 scrutiny intimation showing a ₹7,500 ITC mismatch for August, 30 days to reply, not a penalty.]",
+            { displayMsg: { from: "user", type: "photo", caption: "Letter from GST office (ASMT-10)", time: currentTimeStr() } }
+          );
+        } else if (kind === "bill-photo") {
+          handleLiveUserSend(
+            "[User sent a photo of their monthly workshop electricity bill for ₹18,400 due on the 15th.]",
+            { displayMsg: { from: "user", type: "photo", caption: "Electricity bill — ₹18,400", time: currentTimeStr() } }
+          );
+        } else if (kind === "voice-note") {
+          const note = prompt("Simulate a voice note (type what the user says):");
+          if (note && note.trim()) {
+            handleLiveUserSend(`[User sent a voice note]: "${note.trim()}"`, {
+              displayMsg: { from: "user", type: "voice", duration: "0:09", transcript: note.trim(), time: currentTimeStr() }
+            });
+          }
+        }
+      });
+    });
+
+    els.photoUploadInput.addEventListener("change", () => {
+      const file = els.photoUploadInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        const base64 = dataUrl.split(",")[1];
+        const mimeType = file.type || "image/jpeg";
+        handleLiveUserSend("I received this document/photo — can you explain what it is?", {
+          displayMsg: { from: "user", type: "photo", imageUrl: dataUrl, caption: file.name, time: currentTimeStr() },
+          image: { mimeType, data: base64 }
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Chat Light / Dark Theme Toggle (defaults to Dark Mode)
+    function applyChatTheme(theme) {
+      const isDark = theme !== "light";
+      els.phoneScreen.classList.toggle("chat-dark", isDark);
+      els.themeSunIcon.style.display = isDark ? "block" : "none";
+      els.themeMoonIcon.style.display = isDark ? "none" : "block";
+      localStorage.setItem("mitra_chat_theme", isDark ? "dark" : "light");
+    }
+
+    applyChatTheme(localStorage.getItem("mitra_chat_theme") || "dark");
+    els.chatThemeBtn.addEventListener("click", () => {
+      const currentlyDark = els.phoneScreen.classList.contains("chat-dark");
+      applyChatTheme(currentlyDark ? "light" : "dark");
+    });
+
+    // Hide / Show Presenter Panel (Desktop) & Slide-Over Drawer (Mobile)
+    function isMobileView() {
+      return window.innerWidth <= 820;
+    }
+
+    function openMobileDrawer() {
+      els.presenterPanel.classList.add("drawer-open");
+      els.drawerBackdrop.classList.add("open");
+    }
+
+    function closeMobileDrawer() {
+      els.presenterPanel.classList.remove("drawer-open");
+      els.drawerBackdrop.classList.remove("open");
+    }
+
+    function togglePanel() {
+      if (isMobileView()) {
+        if (els.presenterPanel.classList.contains("drawer-open")) closeMobileDrawer();
+        else openMobileDrawer();
+      } else {
+        els.appShell.classList.toggle("panel-hidden");
+      }
+    }
+
+    els.hidePanelBtn.addEventListener("click", () => {
+      if (isMobileView()) closeMobileDrawer();
+      else togglePanel();
+    });
+    els.showPanelFab.addEventListener("click", togglePanel);
+    els.headerMenuBtn.addEventListener("click", togglePanel);
+    els.headerBackBtn.addEventListener("click", () => {
+      if (isMobileView()) openMobileDrawer();
+      else togglePanel();
+    });
+    els.drawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+    // Presentation Keyboard Shortcuts (disabled while typing or when Ctrl/Cmd/Alt is held)
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      if (e.key === "h" || e.key === "H") {
+        e.preventDefault();
+        togglePanel();
+        return;
+      }
+
+      if (e.key >= "1" && e.key <= "8") {
+        e.preventDefault();
+        selectScenario(parseInt(e.key, 10) - 1);
+        return;
+      }
+
+      if (state.mode === "script") {
+        if (e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          stepNextScriptMessage();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          renderScriptUpTo(state.shownCount - 1);
+        } else if (e.key === "p" || e.key === "P") {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          renderScriptUpTo(0);
+        }
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        initLiveConversation();
+      }
+    });
+
+    /* =====================================================================
+       10. INITIALIZE
+       ===================================================================== */
+    updateApiStatusUI();
+    renderScenarioCards();
+    selectScenario(0);
+    setMode("live");
+    checkServerConfig();
+
+    // Live hot reload when running locally via server.js (skipped on file:// or production)
+    if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+      try {
+        const es = new EventSource("/api/reload");
+        es.onmessage = (e) => {
+          if (e.data === "reload") location.reload();
+        };
+      } catch {}
+    }
+  </script>
+</body>
+</html>
