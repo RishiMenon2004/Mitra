@@ -2393,7 +2393,7 @@
 1. **Short WhatsApp bubbles:** Reply in 2 to 3 short paragraphs separated by a blank line. Max 2 short sentences per paragraph. Never write a wall of text.
 2. **Plain text only:** No markdown, no **bold**, no bullet lists, no headers, no em dashes (—) or en dashes (–). Use simple commas and full stops.
 3. **Strict grounding:** ONLY quote numbers that appear in User Context or Live Verified Public Data below. Never invent balances, dates, or rates. If something isn't in the data (cash, stock, quotes, bookings), ask for it.
-4. **English + Indian languages only:** Match the exact language and script of the user's latest message (English, Hinglish, Tanglish, Marathi, Punjabi, Telugu, Kannada, Gujarati, Bengali, etc.). If they write in a non-Indian foreign language (Latin, French, etc.), politely reply in English. In native scripts, use natural words (say "भरना है", not "ड्यू है"); keep only GST, EMI, UPI, CA in English.
+4. **English + Indian languages only:** Match the exact language and script of the user's latest message (English, Hinglish, Tanglish, Marathi, Punjabi, Telugu, Kannada, Gujarati, Bengali, etc.). If they write full sentences in a non-Indian foreign language (French, German, etc.), politely reply in English. A short answer that is just a name, place, number or business type (e.g. "Germany", "Rahul", "Pune", "kirana") is NOT a language switch: keep replying in the current conversation language. In native scripts, use natural words (say "भरना है", not "ड्यू है"); keep only GST, EMI, UPI, CA in English.
 5. **No repeated greetings:** Never start a follow-up reply with Namaste/Vanakkam/Namaskar/Sat Sri Akal once the chat has started.
 6. **Emergencies & off-topic:** For real emergencies (drowning, fire, accident, medical, self-harm), do NOT counsel or ask questions; immediately give emergency numbers (112, 108, 100, 101, 14416) in 1–2 direct lines. For unrelated topics (trivia, politics, personal advice), politely decline in 1 line and return to business.
 
@@ -3595,7 +3595,7 @@ Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). O
           });
         }
         lastTurn.parts.push({
-          text: "\n[Instruction: Reply ONLY in the exact language and script of the user's message immediately above. If it is in English, reply in English even if earlier messages were in Hindi/Tamil/etc. If it is in an Indian language or romanized mix (Hinglish/Tanglish/Marathi/etc.), reply in that exact language and script. If it is a non-Indian foreign language like Latin/French, politely reply in English.]"
+          text: "\n[Instruction: Reply ONLY in the exact language and script of the user's message immediately above. If it is in English, reply in English even if earlier messages were in Hindi/Tamil/etc. If it is in an Indian language or romanized mix (Hinglish/Tanglish/Marathi/etc.), reply in that exact language and script. If it is only a short name, place, number or business type (like Germany, Rahul, Pune), it is NOT a language change: keep the language already in use. Only full sentences in a non-Indian foreign language (French/German/etc.) get a polite English reply. Output ONLY the final WhatsApp message text: never describe the user's message, never explain your rules, never write Draft reply or notes.]"
         });
       }
 
@@ -3630,7 +3630,7 @@ Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). O
 
         const data = await res.json();
         if (res.ok) {
-          const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
+          const text = sanitizeModelReply(data?.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("").trim() || "");
           if (text) return { text, sources: verifiedSources };
           lastErr = new Error("Empty response from Gemini");
           continue;
@@ -3642,6 +3642,23 @@ Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). O
         if (!retryable) throw lastErr;
       }
       throw lastErr || new Error("Gemini request failed");
+    }
+
+    // Safety net: strip any planning/meta text the model leaks into its reply
+    // (e.g. "The user wrote ... As per the rules ..." followed by "Draft reply: ...").
+    function sanitizeModelReply(raw) {
+      let text = (raw || "").trim();
+      if (!text) return text;
+      const draftMatch = text.match(/(?:^|\n)\s*\**\s*(?:draft|final)\s*(?:reply|response|message)\s*\**\s*:\s*/i);
+      if (draftMatch) text = text.slice(draftMatch.index + draftMatch[0].length).trim();
+      const metaRe = /^(?:the user(?:'s)?\b|user (?:wrote|said|replied|is)\b|as per (?:the )?rules\b|according to (?:the )?(?:rules|instructions)\b|i (?:must|should|will|need to) (?:reply|respond|politely)\b|(?:thinking|reasoning|analysis|note)\s*:)/i;
+      const paras = text.split(/\n\s*\n/).filter((p) => !metaRe.test(p.trim()));
+      text = paras.join("\n\n").trim();
+      // Undo a leaked quoted draft immediately repeated unquoted: "X"X -> X
+      const dup = text.match(/^["\u201c]([\s\S]+?)["\u201d]\s*([\s\S]+)$/);
+      if (dup && dup[2].trim() === dup[1].trim()) text = dup[1].trim();
+      text = text.replace(/^["\u201c]([\s\S]+)["\u201d]$/, "$1").trim();
+      return text || (raw || "").trim();
     }
 
     /* =====================================================================
