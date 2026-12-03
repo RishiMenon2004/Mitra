@@ -1,0 +1,259 @@
+/* =====================================================================
+   MESSAGE TYPES: timestamps and ticks, voice notes, photos, quick replies, typing indicator
+   ===================================================================== */
+/* Meta Timestamp & Blue Ticks */
+.bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--bubble-meta);
+  user-select: none;
+}
+
+.ticks-svg {
+  width: 16px;
+  height: 11px;
+  color: var(--tick-blue);
+  flex-shrink: 0;
+}
+
+/* Voice Note Bubble */
+.voice-bubble {
+  min-width: 224px;
+  cursor: pointer;
+}
+
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--mitra-accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.msg-row.outgoing .voice-play-btn {
+  background: #0f766e;
+}
+
+.voice-play-btn:hover {
+  transform: scale(1.06);
+}
+
+.voice-wave-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voice-bars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 24px;
+}
+
+.voice-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: rgba(84, 101, 111, 0.36);
+  transition: background 0.15s ease;
+}
+
+.voice-bar.played {
+  background: var(--mitra-accent);
+}
+
+.voice-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--bubble-meta);
+}
+
+.voice-hint {
+  font-size: 11px;
+  color: var(--mitra-primary);
+  font-weight: 500;
+}
+
+.voice-transcript {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.12);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #2c3e47;
+  display: none;
+}
+
+.voice-bubble.transcript-open .voice-transcript {
+  display: block;
+  animation: msgIn 0.2s ease both;
+}
+
+.voice-transcript-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #667781;
+  margin-bottom: 3px;
+}
+
+/* Photo Placeholder Bubble */
+.photo-card {
+  width: 236px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #e9edf0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  margin-bottom: 5px;
+}
+
+.photo-preview {
+  height: 142px;
+  padding: 14px;
+  background: linear-gradient(145deg, #dfe6ea 0%, #cfd8de 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+}
+
+.photo-doc-sheet {
+  width: 78px;
+  height: 88px;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  padding: 8px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.photo-doc-line {
+  height: 4px;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+.photo-doc-line.head {
+  background: #0f6b63;
+  width: 65%;
+  height: 5px;
+}
+
+.photo-doc-line.short {
+  width: 55%;
+}
+
+.photo-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #3b4a54;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.photo-caption {
+  font-size: 14.5px;
+  color: var(--bubble-text);
+  padding: 0 2px;
+}
+
+/* Quick-Reply Buttons (Attached seamlessly inside bubble like real WhatsApp Business) */
+.quick-replies {
+  display: flex;
+  flex-direction: column;
+  margin: 7px -10px -6px;
+  width: calc(100% + 20px);
+}
+
+.quick-reply-btn {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+  padding: 10px 12px;
+  font-family: var(--font-phone);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mitra-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+.quick-reply-btn:last-child {
+  border-radius: 0 0 10px 10px;
+}
+
+.quick-reply-btn:hover {
+  background: rgba(15, 107, 99, 0.06);
+}
+
+.quick-reply-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Typing Indicator Bubble */
+.typing-row {
+  align-self: flex-start;
+  margin-top: 6px;
+  animation: msgIn 0.2s ease both;
+}
+
+.typing-bubble {
+  background: var(--bubble-in);
+  padding: 12px 15px;
+  border-radius: 10px;
+  border-top-left-radius: 2px;
+  box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.13);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8696a0;
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}

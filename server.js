@@ -31,7 +31,7 @@ function broadcastReload() {
   }, 150);
 }
 
-for (const file of ["index.html", "mitra-system-prompt.md"]) {
+for (const file of ["index.html", "mitra-system-prompt.md", "css", "js"]) {
   const fullPath = path.join(ROOT, file);
   if (fs.existsSync(fullPath)) {
     fs.watch(fullPath, { persistent: false }, () => broadcastReload());
@@ -61,7 +61,7 @@ function getConfig() {
   const fileEnv = readEnvFile();
   return {
     apiKey: (fileEnv.GEMINI_API_KEY || process.env.GEMINI_API_KEY || "").trim(),
-    defaultModel: (fileEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(),
+    defaultModel: (fileEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || "gemini-3.5-flash").trim(),
     port: parseInt(fileEnv.PORT || process.env.PORT || "3000", 10)
   };
 }
@@ -166,7 +166,7 @@ Message: "${rawQuery}"`
 }
 
 async function runPublicSearch(rawQuery, cfg) {
-  const query = await normalizeSearchQuery(rawQuery, cfg.apiKey, cfg.defaultModel);
+  const query = await normalizeSearchQuery(rawQuery, cfg.apiKey, "gemini-3.5-flash-lite"); // quick rewrite: Lite is fastest
   if (!query) return [];
   const res = await fetch(
     "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query + " India"),
@@ -257,7 +257,7 @@ const server = http.createServer(async (req, res) => {
       }
       const rawBody = await readBody(req);
       const parsed = JSON.parse(rawBody || "{}");
-      const model = (parsed.model || cfg.defaultModel || "gemini-3.5-flash-lite").trim();
+      const model = (parsed.model || cfg.defaultModel || "gemini-3.5-flash").trim();
       const body = parsed.body || {};
 
       const upstream = await fetch(
@@ -281,7 +281,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET") {
-      const safeName = path.basename(pathname);
+      // Root assets (favicon, profile picture) plus the css/ and js/ folders, nothing else
+      const sub = pathname.match(/^\/(css|js)\/([\w.-]+)$/);
+      const safeName = sub ? path.join(sub[1], sub[2]) : path.basename(pathname);
       const ext = path.extname(safeName).toLowerCase();
       const mimeTypes = {
         ".ico": "image/x-icon",
@@ -289,12 +291,14 @@ const server = http.createServer(async (req, res) => {
         ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg",
         ".svg": "image/svg+xml",
-        ".webp": "image/webp"
+        ".webp": "image/webp",
+        ".css": "text/css; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8"
       };
-      if (mimeTypes[ext]) {
+      if (mimeTypes[ext] && (sub || ![".css", ".js"].includes(ext))) {
         const assetPath = path.join(ROOT, safeName);
         if (fs.existsSync(assetPath)) {
-          res.writeHead(200, { "Content-Type": mimeTypes[ext] });
+          res.writeHead(200, { "Content-Type": mimeTypes[ext], "Cache-Control": "no-cache" });
           return res.end(fs.readFileSync(assetPath));
         }
       }

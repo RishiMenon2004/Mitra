@@ -1,0 +1,85 @@
+/* =====================================================================
+   DESIGN TOKENS & RESET
+   ===================================================================== */
+:root {
+  /* Page & Presenter Panel (Exact Figma Liquid Glass System) */
+  --bg-page: #050914;
+  --bg-panel-mobile: #060b17;
+  /* Figma Liquid Glass: #35B8F0 @ 7% + diagonal -40deg dual-corner glass rim */
+  --glass-fill: rgba(53, 184, 240, 0.07);
+  --glass-fill-hover: rgba(53, 184, 240, 0.11);
+  --glass-fill-active: rgba(20, 158, 112, 0.13);
+  --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(255, 255, 255, 0.015) 64%, rgba(255, 255, 255, 0.10) 100%);
+  --glass-rim-active: linear-gradient(135deg, rgba(145, 245, 210, 0.22) 0%, rgba(74, 214, 166, 0.03) 38%, rgba(74, 214, 166, 0.02) 64%, rgba(145, 245, 210, 0.14) 100%);
+  --bg-card: rgba(53, 184, 240, 0.07);
+  --bg-card-hover: rgba(53, 184, 240, 0.11);
+  --bg-card-active: rgba(20, 158, 112, 0.13);
+  --bg-input-dark: rgba(5, 11, 22, 0.55);
+  --border-subtle: rgba(110, 182, 226, 0.12);
+  --border-strong: rgba(110, 182, 226, 0.26);
+  --border-active: rgba(56, 184, 140, 0.34);
+  --text-primary: #ffffff;
+  --text-body: #e6edf3;
+  --text-secondary: rgba(230, 237, 243, 0.72);
+  --text-muted: rgba(230, 237, 243, 0.48);
+  --deck-sky: #35b8f0;
+  --deck-eyebrow: #35b8f0;
+
+  /* Mitra Brand Palette (Warm Deep Teal inside Phone) */
+  --mitra-deep: #0b4f4a;
+  --mitra-primary: #0f6b63;
+  --mitra-accent: #14967f;
+  --mitra-light: #e2f5f1;
+  --mitra-glow: rgba(20, 150, 127, 0.22);
+
+  /* Chat Screen Tokens */
+  --chat-bg: #efeae2;
+  --bubble-in: #ffffff;
+  --bubble-out: #d9fdd3;
+  --bubble-text: #111b21;
+  --bubble-meta: #667781;
+  --tick-blue: #53bdeb;
+  --rm-name: #0f6b63;
+
+  --font-indic: 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Malayalam', 'Noto Sans Telugu', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Kannada', 'Noto Sans Bengali';
+  --font-panel: 'Outfit', var(--font-indic), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-phone: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, var(--font-indic), Helvetica, Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(rgba(120, 168, 224, 0.10) 1px, transparent 1px),
+    radial-gradient(circle at 18% 15%, rgba(45, 166, 245, 0.07), transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(16, 86, 65, 0.11), transparent 45%);
+  background-size: 28px 28px, 100% 100%, 100% 100%;
+  color: var(--text-primary);
+  font-family: var(--font-panel);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================================================
+   APP SHELL LAYOUT
+   ===================================================================== */
+.app-shell {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 20px 28px;
+  transition: gap 0.25s ease;
+}
+
+.app-shell.panel-hidden {
+  gap: 0;
+}

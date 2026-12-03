@@ -1,0 +1,181 @@
+/* =====================================================================
+   SHEETS: "Language" footer, View sources button and bottom sheet (also the linked bank account)
+   ===================================================================== */
+/* WhatsApp-Native Interactive Footer + View Sources Bottom Sheet */
+/* WhatsApp-style footer under the language question: "Language" in every script, one size, one baseline */
+.lang-words {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #667781;
+  font-size-adjust: 0.5;
+}
+.phone-screen.chat-dark .lang-words { color: rgba(240, 243, 245, 0.6); }
+
+.wa-footer-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #667781;
+}
+
+.wa-list-btn {
+  margin: 7px -10px -6px;
+  width: calc(100% + 20px);
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0 0 10px 10px;
+  padding: 10px 12px;
+  font-family: var(--font-phone);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mitra-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.15s ease;
+}
+
+.wa-list-btn:hover {
+  background: rgba(15, 107, 99, 0.06);
+}
+
+.sources-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 20, 26, 0.45);
+  display: none;
+  align-items: flex-end;
+  z-index: 15;
+}
+
+.sources-sheet-backdrop.open {
+  display: flex;
+  animation: fadeIn 0.16s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sources-sheet {
+  width: 100%;
+  max-height: 68%;
+  background: #ffffff;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+  animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d1d7db;
+  margin: 0 auto 2px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e9edef;
+}
+
+.sheet-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111b21;
+}
+
+.sheet-sub {
+  font-size: 12px;
+  color: #667781;
+  margin-top: 2px;
+}
+
+.sheet-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #f0f2f5;
+  color: #54656f;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-source-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #f7f9fa;
+  border: 1px solid #e9edef;
+  text-decoration: none;
+  color: #111b21;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.sheet-source-row:hover {
+  background: #edf7f5;
+  border-color: rgba(15, 107, 99, 0.3);
+}
+
+.sheet-source-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheet-tier {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mitra-primary);
+  background: #e2f5f1;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.sheet-domain {
+  font-size: 11px;
+  color: #667781;
+}
+
+.sheet-source-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #111b21;
+}

@@ -84,7 +84,7 @@ module.exports = async function handler(req, res) {
     if (!rawQuery) return res.status(200).json({ results: [] });
 
     const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-    const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+    const model = "gemini-3.5-flash-lite"; // quick query rewrite: Lite is fastest
     const query = await normalizeSearchQuery(rawQuery, apiKey, model);
     if (!query) return res.status(200).json({ results: [] });
 

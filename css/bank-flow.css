@@ -1,0 +1,101 @@
+/* =====================================================================
+   BANK LINKING FLOW (WhatsApp Flow style full-screen sheet)
+   ===================================================================== */
+.bank-flow {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: #ffffff;
+  color: #111b21;
+  display: none;
+  flex-direction: column;
+  font-family: var(--font-phone);
+}
+.bank-flow.open { display: flex; animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bf-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e9edef; }
+.bf-icon-btn { width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: #54656f; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bf-icon-btn:hover { background: #f0f2f5; }
+.bf-head-text { flex: 1; min-width: 0; }
+.bf-title { font-size: 16px; font-weight: 700; }
+.bf-sub { font-size: 12px; color: #667781; margin-top: 1px; }
+.bf-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.bf-footer { padding: 12px 16px 18px; border-top: 1px solid #e9edef; display: flex; flex-direction: column; gap: 8px; }
+.bf-footer:empty { display: none; }
+.bf-btn { border: none; border-radius: 22px; padding: 12px; min-height: 44px; font-family: inherit; font-weight: 600; font-size: 14.5px; background: #1daa61; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bf-btn:disabled { opacity: 0.4; cursor: default; }
+.bf-btn.secondary { background: transparent; color: #0f6b63; border: 1px solid #d1d7db; }
+.bf-lead { font-size: 14px; line-height: 1.45; }
+.bf-lead.center, .bf-hint.center { text-align: center; }
+.bf-option, .bf-account, .bf-drop { text-align: left; border: 1px solid #e9edef; border-radius: 12px; padding: 12px; background: #ffffff; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-family: inherit; color: inherit; }
+.bf-option:hover, .bf-account:hover, .bf-drop:hover { border-color: rgba(15, 107, 99, 0.45); background: #f5fbf9; }
+.bf-option > span:last-child, .bf-account > span { display: flex; flex-direction: column; }
+.bf-option-icon { width: 36px; height: 36px; border-radius: 10px; background: #e2f5f1; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.bf-option-title { font-weight: 600; font-size: 14px; }
+.bf-option-desc { font-size: 12.5px; color: #667781; margin-top: 2px; line-height: 1.4; }
+.bf-badge { font-size: 10.5px; font-weight: 600; color: #0f6b63; background: #e2f5f1; padding: 2px 7px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+.bf-account input { margin-top: 3px; accent-color: #1daa61; }
+.bf-drop { flex-direction: column; align-items: center; text-align: center; border-style: dashed; padding: 22px 12px; }
+.bf-label { font-size: 12.5px; font-weight: 600; color: #54656f; }
+.bf-phone { display: flex; align-items: center; gap: 8px; }
+.bf-phone > span { font-size: 15px; color: #54656f; }
+.bf-input { width: 100%; border: 1px solid #d1d7db; border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; outline: none; background: #ffffff; color: inherit; box-sizing: border-box; }
+.bf-input:focus { border-color: #1daa61; }
+.bf-otp { letter-spacing: 10px; text-align: center; font-size: 22px; }
+.bf-hint { font-size: 12px; color: #667781; line-height: 1.4; }
+.bf-error { color: #d93025; font-size: 12.5px; }
+.bf-error:empty { display: none; }
+.bf-banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bf-chip { border: 1px solid #e9edef; border-radius: 10px; padding: 9px 10px; font-size: 13px; background: #ffffff; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
+.bf-chip.selected { border-color: #1daa61; background: #e7f8ee; font-weight: 600; }
+.bf-card { border: 1px solid #e9edef; border-radius: 12px; padding: 4px 12px; background: #f7f9fa; }
+.bf-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 9px 0; border-bottom: 1px dashed #e1e6e8; }
+.bf-row:last-child { border-bottom: none; }
+.bf-row span:first-child { color: #667781; flex-shrink: 0; }
+.bf-row span:last-child { font-weight: 600; text-align: right; }
+.bf-trust { font-size: 12px; color: #54656f; display: flex; gap: 8px; align-items: flex-start; background: #f0f7f5; border-radius: 10px; padding: 10px; line-height: 1.4; }
+.bf-progress { display: flex; flex-direction: column; gap: 14px; padding: 18px 4px; }
+.bf-progress-row { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #667781; }
+.bf-progress-row.done { color: inherit; }
+.bf-tick { width: 18px; height: 18px; border-radius: 50%; background: #1daa61; color: #ffffff; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bf-spinner { width: 18px; height: 18px; border: 2px solid #d1d7db; border-top-color: #1daa61; border-radius: 50%; animation: bfSpin 0.8s linear infinite; flex-shrink: 0; box-sizing: border-box; display: inline-block; }
+.bf-btn .bf-spinner { border-color: rgba(255, 255, 255, 0.4); border-top-color: #ffffff; }
+@keyframes bfSpin { to { transform: rotate(360deg); } }
+.bf-done-icon { width: 64px; height: 64px; border-radius: 50%; background: #1daa61; color: #ffffff; font-size: 30px; display: flex; align-items: center; justify-content: center; margin: 28px auto 6px; }
+.bf-done-icon.small { width: 44px; height: 44px; font-size: 22px; margin: 8px auto 0; }
+
+/* Linked account sheet rows */
+.bank-balance { display: flex; justify-content: space-between; align-items: baseline; padding: 12px; border-radius: 10px; background: #f0f7f5; font-size: 13px; color: #54656f; }
+.bank-balance b { font-size: 18px; color: #111b21; }
+.bank-section-label { font-size: 12px; font-weight: 600; color: #667781; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
+.bank-txn { display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #e9edef; }
+.bank-txn-main { min-width: 0; }
+.bank-txn-label { font-size: 13.5px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bank-txn-narr { font-size: 11px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bank-txn-amt { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: #111b21; }
+.bank-txn-amt.in { color: #1a8f4c; }
+.bank-unlink-btn { margin-top: 8px; border: 1px solid #f3c7c3; background: transparent; color: #d93025; border-radius: 20px; padding: 10px; font-family: var(--font-phone); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+.phone-screen.chat-dark .bank-flow { background: #0b1014; color: #e9edef; }
+.phone-screen.chat-dark .bf-header, .phone-screen.chat-dark .bf-footer { border-color: rgba(255, 255, 255, 0.08); }
+.phone-screen.chat-dark .bf-icon-btn { color: #aebac1; }
+.phone-screen.chat-dark .bf-icon-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.phone-screen.chat-dark .bf-sub, .phone-screen.chat-dark .bf-option-desc, .phone-screen.chat-dark .bf-hint,
+.phone-screen.chat-dark .bf-row span:first-child, .phone-screen.chat-dark .bf-label, .phone-screen.chat-dark .bf-phone > span { color: #8696a0; }
+.phone-screen.chat-dark .bf-option, .phone-screen.chat-dark .bf-account, .phone-screen.chat-dark .bf-drop,
+.phone-screen.chat-dark .bf-chip, .phone-screen.chat-dark .bf-input { background: #111b21; border-color: rgba(255, 255, 255, 0.1); }
+.phone-screen.chat-dark .bf-option:hover, .phone-screen.chat-dark .bf-account:hover, .phone-screen.chat-dark .bf-drop:hover { background: #17252b; border-color: rgba(37, 211, 102, 0.45); }
+.phone-screen.chat-dark .bf-chip.selected { background: rgba(37, 211, 102, 0.14); border-color: #25d366; }
+.phone-screen.chat-dark .bf-option-icon, .phone-screen.chat-dark .bf-badge { background: rgba(37, 211, 102, 0.12); color: #25d366; }
+.phone-screen.chat-dark .bf-card { background: #111b21; border-color: rgba(255, 255, 255, 0.1); }
+.phone-screen.chat-dark .bf-row { border-color: rgba(255, 255, 255, 0.08); }
+.phone-screen.chat-dark .bf-trust { background: rgba(37, 211, 102, 0.08); color: #aebac1; }
+.phone-screen.chat-dark .bf-btn { background: #21c063; color: #0b1014; }
+.phone-screen.chat-dark .bf-btn.secondary { background: transparent; color: #25d366; border-color: rgba(255, 255, 255, 0.16); }
+.phone-screen.chat-dark .bank-balance { background: rgba(37, 211, 102, 0.08); color: #aebac1; }
+.phone-screen.chat-dark .bank-balance b, .phone-screen.chat-dark .bank-txn-label, .phone-screen.chat-dark .bank-txn-amt { color: #e9edef; }
+.phone-screen.chat-dark .bank-txn-amt.in { color: #25d366; }
+.phone-screen.chat-dark .bank-txn { border-color: rgba(255, 255, 255, 0.08); }
+.phone-screen.chat-dark .bank-unlink-btn { border-color: rgba(241, 92, 109, 0.4); color: #f15c6d; }

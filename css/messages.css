@@ -1,0 +1,249 @@
+/* =====================================================================
+   MESSAGES: chat background, language banner, date divider, bubbles, RM name, forwardable draft
+   ===================================================================== */
+/* Chat Canvas with Original Subtle MSME SVG Doodle Pattern */
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  scroll-behavior: smooth;
+  background-color: var(--chat-bg);
+  background-position: center top;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156' viewBox='0 0 156 156'%3E%3Cg fill='none' stroke='%23b5a795' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.24'%3E%3Cpath d='M16 24h14M16 30h10c3 0 5-2 5-6s-2-6-5-6h-5l9 18'/%3E%3Crect x='68' y='16' width='22' height='16' rx='2'/%3E%3Cpath d='M68 22h22M75 16v-4h8v4'/%3E%3Ccircle cx='130' cy='26' r='9'/%3E%3Cpath d='M130 21v5l3 3'/%3E%3Cpath d='M14 78h22v13H14zM36 82h7l4 5v4h-11z'/%3E%3Ccircle cx='21' cy='93' r='2.8'/%3E%3Ccircle cx='41' cy='93' r='2.8'/%3E%3Cpath d='M72 74l6-6 6 6 8-10M72 86h24'/%3E%3Cpath d='M124 76c0-5 12-5 12 0v10c0 3-3 5-6 5s-6-2-6-5z'/%3E%3Cpath d='M136 79h3c2 0 2 5 0 5h-3'/%3E%3Crect x='18' y='122' width='18' height='21' rx='2'/%3E%3Cpath d='M22 129h10M22 134h10M22 139h6'/%3E%3Cpath d='M76 126c0-4 8-4 8 0s-4 6-4 10M80 142v1'/%3E%3Ccircle cx='128' cy='132' r='10'/%3E%3Cpath d='M123 132l3 3 7-7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.chat-body::-webkit-scrollbar {
+  width: 5px;
+}
+.chat-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+}
+
+/* Language Banner Pill */
+.lang-pill-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 8px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lang-pill {
+  background: rgba(255, 252, 240, 0.94);
+  border: 1px solid rgba(180, 160, 120, 0.25);
+  color: #54656f;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lang-pill .live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mitra-accent);
+  display: none;
+  animation: pulseDot 1.6s infinite;
+}
+
+.lang-pill.is-live .live-dot {
+  display: inline-block;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* Time Divider */
+.msg-divider {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: #54656f;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 13px;
+  border-radius: 8px;
+  margin: 10px 0 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  animation: msgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Message Row & Bubbles */
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 84%;
+  position: relative;
+  animation: msgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  margin-top: 2px;
+}
+
+.msg-row.new-sender {
+  margin-top: 8px;
+}
+
+.msg-row.incoming {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.msg-row.outgoing {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bubble {
+  position: relative;
+  padding: 7px 10px 6px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--bubble-text);
+  box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.13);
+  word-wrap: break-word;
+  max-width: 100%;
+}
+
+.msg-row.incoming .bubble {
+  background: var(--bubble-in);
+  border-top-left-radius: 10px;
+}
+
+.msg-row.incoming.new-sender .bubble {
+  border-top-left-radius: 2px;
+}
+
+.msg-row.outgoing .bubble {
+  background: var(--bubble-out);
+  border-top-right-radius: 10px;
+}
+
+.msg-row.outgoing.new-sender .bubble {
+  border-top-right-radius: 2px;
+}
+
+/* Bubble Tails (shown on first message in a sender burst) */
+.msg-row.incoming.new-sender .bubble::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 8px;
+  height: 13px;
+  background: var(--bubble-in);
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.msg-row.outgoing.new-sender .bubble::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -7px;
+  width: 8px;
+  height: 13px;
+  background: var(--bubble-out);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+/* Template Tag */
+.template-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #667781;
+  background: #f0f2f5;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+
+/* RM Name Header inside Bubble */
+.rm-sender-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rm-name);
+  margin-bottom: 3px;
+  display: block;
+}
+
+.bubble-text {
+  white-space: pre-wrap;
+}
+
+.wa-phone-link {
+  color: #027eb5;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.wa-phone-link:hover {
+  color: #015c87;
+}
+
+/* Standalone Forwardable Draft Bubble + WhatsApp Native Forward Icon */
+.forward-bubble-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  max-width: 100%;
+}
+
+.forward-bubble-wrap .bubble::before {
+  display: none;
+}
+
+.wa-forward-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(11, 20, 26, 0.08);
+  color: #54656f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.wa-forward-btn:hover {
+  background: rgba(15, 107, 99, 0.16);
+  color: var(--mitra-primary);
+}
+
+.wa-forward-btn.copied {
+  background: var(--mitra-primary);
+  color: #ffffff;
+  transform: scale(1.06);
+}

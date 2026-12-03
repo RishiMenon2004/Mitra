@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   }
   try {
     const parsed = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const model = (parsed.model || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+    const model = (parsed.model || process.env.GEMINI_MODEL || "gemini-3.5-flash").trim();
     const body = parsed.body || {};
 
     const upstream = await fetch(

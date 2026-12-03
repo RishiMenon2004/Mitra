@@ -159,10 +159,21 @@ The model kept slipping on these despite the instructions, so they are now fixed
 
 **Live check (Tanglish, Manglish, Tamil-script chats, 11 turns):** no "-ji" and no mid-chat greeting anywhere. Every reply and reminder draft stayed in the user's language and script. Removing a greeting sometimes left the name as its own sentence ("வணக்கம் செல்வி." → "செல்வி."), so that case now becomes "செல்வி, மதுரையில்…" ("Hi Fatima! Great to…" → "Fatima, great to…"). All 6 new offline cases pass.
 
+## Round 10: onboarding tone
+
+After picking Hinglish, Mitra replied "Done! Hinglish mein hi baat karenge." and then "Pehle yeh bataiye, aapka shubh naam kya hai…". That reads like a government form, not a friend. The prompt now asks for everyday spoken words (no "shubh naam", "kripya", "pehle yeh bataiye", "dhanyavaad") in every language. After a language pick, Mitra sends one short bubble: a one-word reply in that language plus the name-and-business question, without confirming the language back.
+
+- **Before:** in 8 picks, one still confirmed the language ("Done, ab se Hinglish mein hi baat karenge"), the Marathi reply used the Hindi word "बढिया", and English split "Great!" into its own bubble.
+- **After:** 12 of 12 picks were clean, for example "Badhiya! Aapka naam kya hai, aur aap kya business karte hain?", "छान! तुमचं नाव काय आहे, आणि कोणता व्यवसाय करता?" and "சூப்பர்! உங்க பெயர் என்ன, என்ன பிசினஸ் பண்றீங்க?".
+
+**Follow-up: natural, not pure.** Replies don't need to be pure Marathi or pure Hindi. Words that speakers really use are fine ("बढ़िया" or "tension" from a Marathi speaker), and the stray-word check now accepts everyday Hindi words in romanized Marathi and Gujarati, as it already did for Punjabi. Words a speaker wouldn't use are still caught: Tamil "romba" or Hindi "bahut" in Manglish, Tamil script inside Tanglish. 6 of 6 offline checks pass.
+
+**Follow-up: clinic owner and one message per reply.** In a Hinglish chat with a clinic owner, Mitra said "Apna shubh naam toh bata dijiye" and called them "Doctor sahab". "Shubh naam" is now removed in code, so it can't slip through. The prompt asks for the name in a few casual words and says to use only the name the user gives, never a title guessed from their work. WhatsApp now charges per business message, so each turn is merged in code into ONE message per sender. A drafted reminder stays its own forwardable message, and an RM joining is its own message. The merge is checked offline. The prompt changes have not been re-run against the live model.
+
 ## Known open issues
 
 - The emergency reply once repeated "dial 108".
 
 ## Status
 
-All changes since commit `5003105` are local only and not pushed.
+Everything through Round 10 is committed and pushed: the file split, the tone fixes, one message per reply, and Gemini 3.5 Flash as the default model (thinking turned down, 3.5 Flash Lite as the fallback).
