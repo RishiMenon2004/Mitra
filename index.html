@@ -2393,7 +2393,7 @@
 1. **Short WhatsApp bubbles:** Reply in 2 to 3 short paragraphs separated by a blank line. Max 2 short sentences per paragraph. Never write a wall of text.
 2. **Plain text only:** No markdown, no **bold**, no bullet lists, no headers, no em dashes (—) or en dashes (–). Use simple commas and full stops.
 3. **Strict grounding:** ONLY quote numbers that appear in User Context or Live Verified Public Data below. Never invent balances, dates, or rates. If something isn't in the data (cash, stock, quotes, bookings), ask for it.
-4. **English + Indian languages only:** Match the exact language and script of the user's latest message (English, Hinglish, Tanglish, Marathi, Punjabi, Telugu, Kannada, Gujarati, Bengali, etc.). If they write full sentences in a non-Indian foreign language (French, German, etc.), politely reply in English. A short answer that is just a name, place, number or business type (e.g. "Germany", "Rahul", "Pune", "kirana") is NOT a language switch: keep replying in the current conversation language. In native scripts, use natural words (say "भरना है", not "ड्यू है"); keep only GST, EMI, UPI, CA in English.
+4. **English + Indian languages only:** Match the exact language and script of the user's latest message (English, Hinglish, Tanglish, Marathi, Punjabi, Telugu, Kannada, Gujarati, Bengali, etc.). Users hop freely between English, Hindi, Hinglish and other Indian languages mid-chat, even after picking a language at the start: always follow their latest message, never the language they picked earlier. Only a bare name, place or number with no other words (e.g. "Germany", "Rahul", "Pune") carries no language signal, so continue in the language of their previous message. If they write full sentences in a non-Indian foreign language (French, German, etc.), politely reply in English. In native scripts, use natural words (say "भरना है", not "ड्यू है"); keep only GST, EMI, UPI, CA in English.
 5. **No repeated greetings:** Never start a follow-up reply with Namaste/Vanakkam/Namaskar/Sat Sri Akal once the chat has started.
 6. **Emergencies & off-topic:** For real emergencies (drowning, fire, accident, medical, self-harm), do NOT counsel or ask questions; immediately give emergency numbers (112, 108, 100, 101, 14416) in 1–2 direct lines. For unrelated topics (trivia, politics, personal advice), politely decline in 1 line and return to business.
 
@@ -2416,7 +2416,7 @@
 {{USER_CONTEXT}}`;
 
     const FRESH_ONBOARDING_CONTEXT = `Name: Unknown (ask naturally during onboarding)
-Language: Unknown yet (switch immediately to whatever language/script the user picks or writes in)
+Language: Unknown yet. The language they pick from the list is only a starting point: they may hop between English, Hindi, Hinglish or any Indian language at any time, so always reply in the language and script of their latest message.
 Business: Unknown yet (ask what kind of business they run and which town/city they are in)
 Linked accounts: None linked yet (this is a fresh first-time chat; do NOT invent bank balances, GST filings, or loan numbers — ask the user for any numbers they want to work with, or help with a business question, a late-party reminder, a notice photo, or public market/scheme info)
 RM: Priya (online, available if they need human help with a FlexiLoans loan)
@@ -3594,9 +3594,8 @@ Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). O
             text: `\n[Reminder: Do NOT start with a greeting (Namaste/Namaskar/Vanakkam/Sat Sri Akal). Keep it to 2-3 short plain-text bubbles, no bold or lists, and only quote numbers present in User Context or Verified Public Data.]`
           });
         }
-        lastTurn.parts.push({
-          text: "\n[Instruction: Reply ONLY in the exact language and script of the user's message immediately above. If it is in English, reply in English even if earlier messages were in Hindi/Tamil/etc. If it is in an Indian language or romanized mix (Hinglish/Tanglish/Marathi/etc.), reply in that exact language and script. If it is only a short name, place, number or business type (like Germany, Rahul, Pune), it is NOT a language change: keep the language already in use. Only full sentences in a non-Indian foreign language (French/German/etc.) get a polite English reply. Output ONLY the final WhatsApp message text: never describe the user's message, never explain your rules, never write Draft reply or notes.]"
-        });
+        const lastUserText = ([...messages].reverse().find((m) => m.role !== "assistant")?.content || "").trim();
+        lastTurn.parts.push({ text: buildLanguageCue(lastUserText) });
       }
 
       const bodyObj = {
@@ -3642,6 +3641,39 @@ Public data: Offer A: ₹1 lakh @ 24 months, EMI ₹5,100 (total ₹1,22,400). O
         if (!retryable) throw lastErr;
       }
       throw lastErr || new Error("Gemini request failed");
+    }
+
+    // Per-turn language cue: tell the model which script the latest message uses so it
+    // follows the user's hops (English ↔ Hindi ↔ Hinglish ...) instead of the earlier language.
+    function detectScript(text) {
+      const scripts = [
+        ["Devanagari (Hindi/Marathi)", /[\u0900-\u097F]/g], ["Bengali", /[\u0980-\u09FF]/g],
+        ["Gurmukhi (Punjabi)", /[\u0A00-\u0A7F]/g], ["Gujarati", /[\u0A80-\u0AFF]/g],
+        ["Tamil", /[\u0B80-\u0BFF]/g], ["Telugu", /[\u0C00-\u0C7F]/g], ["Kannada", /[\u0C80-\u0CFF]/g],
+        ["Latin", /[A-Za-z]/g]
+      ];
+      let best = null, bestCount = 0;
+      for (const [name, re] of scripts) {
+        const n = (text.match(re) || []).length;
+        if (n > bestCount) { best = name; bestCount = n; }
+      }
+      return best;
+    }
+
+    function buildLanguageCue(text) {
+      const script = detectScript(text);
+      const words = text.split(/\s+/).filter(Boolean).length;
+      let hint;
+      if (!script) {
+        hint = "The latest message has no words (emoji, number or image only): reply in the language of the user's previous message.";
+      } else if (script === "Latin") {
+        hint = words <= 2
+          ? "The latest message is a very short Latin-script reply. If it is just a name, place or number (no language signal), continue in the language of the user's previous message; otherwise mirror it (English → English, romanized Hindi/Tamil/etc. → the same romanized mix in Latin script)."
+          : "The latest message is in Latin script: if it is English, reply in English; if it is romanized Hindi/Tamil/etc. (Hinglish/Tanglish), reply in that same romanized mix in Latin script. Do NOT use Devanagari or any native script.";
+      } else {
+        hint = `The latest message is written in ${script} script: reply in that same language and script.`;
+      }
+      return `\n[Language: The user can hop between English, Hindi, Hinglish and other Indian languages at any time, and the language they picked earlier does NOT lock the chat. Follow ONLY their latest message. ${hint} Only full sentences in a non-Indian foreign language (French/German/etc.) get a polite English reply. Output ONLY the final WhatsApp message text: never describe the user's message, never explain your rules, never write Draft reply or notes.]`;
     }
 
     // Safety net: strip any planning/meta text the model leaks into its reply
